@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+<h2 class="h4 page-title fw-semibold">Historial</h2>
+<p class="text-muted small">Registro de acciones y borradores generados.</p>
+
+<div class="card card-config"><div class="card-body">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Fecha</th><th>Nombre</th><th>Empresa</th><th>Tipo</th><th>Estado</th><th>Plantilla</th><th>Mensaje</th><th>Detalle</th></tr></thead>
+      <tbody>
+        {% for item in history %}
+        <tr><td>{{ item.fecha }}</td><td>{{ item.nombre }}</td><td>{{ item.empresa }}</td><td>{{ item.tipo }}</td><td>{{ item.estado }}</td><td>{{ item.plantilla }}</td><td>{{ item.mensaje }}</td><td>{{ item.detalle }}</td></tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted">Sin historial registrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

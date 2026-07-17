@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<section class="birthday-hero mb-4">
+  <div class="birthday-hero-main">
+    <div class="hero-icon"><i class="bi bi-gift"></i></div>
+    <div>
+      <h1>Cumpleaños del día</h1>
+      <p>Consulta los colaboradores Staff que cumplen años hoy y genera los borradores en Outlook para su posterior revisión y envío.</p>
+    </div>
+  </div>
+  <div class="hero-cake" aria-hidden="true">
+    <i class="bi bi-balloon-heart"></i>
+    <i class="bi bi-cake2-fill"></i>
+  </div>
+</section>
+
+<div class="birthday-toolbar mb-4">
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-4">
+    <div class="date-control"><i class="bi bi-calendar3"></i><input type="date" name="fecha" value="{{ fecha }}" class="form-control"></div>
+    <button class="btn btn-contrate">Consultar</button>
+    <a class="btn btn-outline-contrate btn-sm" href="{{ url_for('employees.staff') }}">Hoy</a>
+    <select name="birthday_mes" class="form-select birthday-month-select">
+      <option value="">Mes de cumpleaños</option>
+      <option value="1" {% if birthday_mes == "1" %}selected{% endif %}>Enero</option>
+      <option value="2" {% if birthday_mes == "2" %}selected{% endif %}>Febrero</option>
+      <option value="3" {% if birthday_mes == "3" %}selected{% endif %}>Marzo</option>
+      <option value="4" {% if birthday_mes == "4" %}selected{% endif %}>Abril</option>
+      <option value="5" {% if birthday_mes == "5" %}selected{% endif %}>Mayo</option>
+      <option value="6" {% if birthday_mes == "6" %}selected{% endif %}>Junio</option>
+      <option value="7" {% if birthday_mes == "7" %}selected{% endif %}>Julio</option>
+      <option value="8" {% if birthday_mes == "8" %}selected{% endif %}>Agosto</option>
+      <option value="9" {% if birthday_mes == "9" %}selected{% endif %}>Septiembre</option>
+      <option value="10" {% if birthday_mes == "10" %}selected{% endif %}>Octubre</option>
+      <option value="11" {% if birthday_mes == "11" %}selected{% endif %}>Noviembre</option>
+      <option value="12" {% if birthday_mes == "12" %}selected{% endif %}>Diciembre</option>
+    </select>
+    <button class="btn btn-outline-contrate" type="submit">Ver cumpleaños</button>
+    <button class="btn btn-outline-contrate" type="button" data-bs-toggle="modal" data-bs-target="#modal-crear-staff">
+      <i class="bi bi-person-plus me-1"></i> Crear registro
+    </button>
+  </form>
+</div>
+
+<div class="birthday-grid mb-4">
+  {% for emp in birthdays %}
+  <article class="birthday-card">
+    <span class="status-pill">ACTIVO</span>
+    <form
+      method="post"
+      action="{{ url_for('employees.eliminar_staff', id_colaborador=emp.id_colaborador) }}"
+      onsubmit="return confirm('¿Desea eliminar este registro de Staff?');"
+    >
+      <button class="card-delete-button" type="submit" title="Eliminar registro" aria-label="Eliminar registro">
+        <i class="bi bi-trash"></i>
+      </button>
+    </form>
+    <div class="employee-card-body">
+      <div class="employee-avatar">
+        {% set avatar = avatar_url(emp.nombre) %}
+        {% if avatar %}
+          <img src="{{ avatar }}" alt="{{ emp.nombre }}">
+        {% else %}
+          <span>{{ avatar_initials(emp.nombre) }}</span>
+        {% endif %}
+      </div>
+      <div class="employee-card-info">
+        <h3>{{ emp.nombre }}</h3>
+        <p><i class="bi bi-envelope"></i> {{ emp.correo or 'Sin correo' }}</p>
+        <p><i class="bi bi-building"></i> {{ emp.empresa }}</p>
+        <p><i class="bi bi-briefcase"></i> {{ emp.cargo or 'Sin cargo registrado' }}</p>
+      </div>
+    </div>
+    <div class="staff-card-actions">
+      <button
+        type="button"
+        class="btn btn-outline-contrate btn-sm"
+        data-bs-toggle="modal"
+        data-bs-target="#modal-enviar-jefe-staff"
+        data-employee-name="{{ emp.nombre }}"
+        data-employee-date="{{ fecha }}"
+      >
+        <i class="bi bi-whatsapp me-1"></i> Enviar a jefe
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-contrate btn-sm"
+        data-bs-toggle="modal"
+        data-bs-target="#modal-mensaje-jefe-staff"
+        data-employee-name="{{ emp.nombre }}"
+        data-employee-action="{{ url_for('employees.guardar_mensaje_jefe_staff', id_colaborador=emp.id_colaborador) }}"
+        data-manager-message="{{ manager_messages.get(emp.id_colaborador, '') }}"
+      >
+        <i class="bi bi-chat-left-text me-1"></i> Mensaje del jefe
+      </button>
+    </div>
+    <button
+      type="button"
+      class="btn btn-contrate w-100"
+      data-bs-toggle="modal"
+      data-bs-target="#modal-preparar-tarjeta-staff"
+      data-employee-name="{{ emp.nombre }}"
+      data-employee-email="{{ emp.correo }}"
+      data-employee-company="{{ emp.empresa }}"
+      data-employee-cargo="{{ emp.cargo }}"
+      data-employee-action="{{ url_for('employees.crear_borrador', id_colaborador=emp.id_colaborador) }}"
+      data-preview-url="{{ url_for('employees.tarjeta_preview', id_colaborador=emp.id_colaborador) }}"
+      data-company-message="{{ company_messages.get(emp.id_colaborador, '') }}"
+      data-manager-message="{{ manager_messages.get(emp.id_colaborador, '') }}"
+      data-avatar="{{ avatar_url(emp.nombre) }}"
+    >
+      <i class="bi bi-send me-1"></i> Generar borrador Outlook
+    </button>
+  </article>
+  {% else %}
+  <div class="empty-birthday-state">
+    <i class="bi bi-calendar-x"></i>
+    <p>No hay cumpleañeros Staff para la fecha seleccionada.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="important-note mb-4">
+  <div class="important-icon">i</div>
+  <div>
+    <strong>Importante</strong>
+    <p>Los borradores se generarán en la cuenta de Outlook abierta en este computador y quedarán en la carpeta Borradores.</p>
+  </div>
+  <i class="bi bi-envelope-paper-heart note-art"></i>
+</div>
+
+<div class="card card-config"><div class="card-body">
+  <h3 class="h6 page-title mb-3"><i class="bi bi-table me-1"></i> Base general STAFF</h3>
+  <form class="row g-3 mb-3">
+    <div class="col-lg-4">
+      <label class="form-label small fw-medium mb-1">Buscador general</label>
+      <input name="q" class="form-control" value="{{ filter_values.q }}" placeholder="Nombre, cargo, correo, ciudad...">
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Empresa</label>
+      <select name="empresa" class="form-select">
+        <option value="">Todas</option>
+        {% for e in filters.empresas %}
+          <option value="{{ e }}" {% if filter_values.empresa == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Ciudad</label>
+      <select name="ciudad" class="form-select">
+        <option value="">Todas</option>
+        {% for c in filters.ciudades %}
+          <option value="{{ c }}" {% if filter_values.ciudad == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Mes cumpleaños</label>
+      <select name="mes" class="form-select">
+        <option value="">Todos</option>
+        <option value="1" {% if filter_values.mes == "1" %}selected{% endif %}>Enero</option>
+        <option value="2" {% if filter_values.mes == "2" %}selected{% endif %}>Febrero</option>
+        <option value="3" {% if filter_values.mes == "3" %}selected{% endif %}>Marzo</option>
+        <option value="4" {% if filter_values.mes == "4" %}selected{% endif %}>Abril</option>
+        <option value="5" {% if filter_values.mes == "5" %}selected{% endif %}>Mayo</option>
+        <option value="6" {% if filter_values.mes == "6" %}selected{% endif %}>Junio</option>
+        <option value="7" {% if filter_values.mes == "7" %}selected{% endif %}>Julio</option>
+        <option value="8" {% if filter_values.mes == "8" %}selected{% endif %}>Agosto</option>
+        <option value="9" {% if filter_values.mes == "9" %}selected{% endif %}>Septiembre</option>
+        <option value="10" {% if filter_values.mes == "10" %}selected{% endif %}>Octubre</option>
+        <option value="11" {% if filter_values.mes == "11" %}selected{% endif %}>Noviembre</option>
+        <option value="12" {% if filter_values.mes == "12" %}selected{% endif %}>Diciembre</option>
+      </select>
+    </div>
+    <div class="col-lg-2 d-flex align-items-end"><button class="btn btn-contrate w-100"><i class="bi bi-funnel me-1"></i> Filtrar</button></div>
+  </form>
+  <p class="text-muted small mb-2">Mostrando {{ table["total"] }} registro(s).</p>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Nombre</th><th>Empresa</th><th>Cargo</th><th>Ciudad</th><th>Correo</th><th>Fecha nacimiento</th></tr></thead>
+      <tbody>
+      {% for emp in table["items"] %}
+        <tr><td>{{ emp.nombre }}</td><td>{{ emp.empresa }}</td><td>{{ emp.cargo }}</td><td>{{ emp.ciudad }}</td><td>{{ emp.correo }}</td><td>{{ emp.fecha_nacimiento.replace('-', '/') }}</td></tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted">Sin registros.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="modal fade" id="modal-crear-staff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{{ url_for('employees.crear_staff') }}">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title mb-1">Crear registro Staff</h5>
+          <p class="text-muted small mb-0">Agregue un nuevo ingreso manualmente a la base Staff.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-medium">Nombre completo</label>
+            <input class="form-control" name="nombre" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Fecha nacimiento</label>
+            <input class="form-control" type="date" name="fecha_nacimiento" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Empresa</label>
+            <select class="form-select" name="empresa" required>
+              <option value="">Seleccione...</option>
+              {% for e in filters.empresas_carga %}
+                <option value="{{ e }}">{{ e }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-medium">Correo</label>
+            <input class="form-control" type="email" name="correo">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Cargo</label>
+            <input class="form-control" name="cargo">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-medium">Ciudad</label>
+            <input class="form-control" name="ciudad">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-contrate">Crear registro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<datalist id="jefes-guardados">
+  {% for jefe in manager_contacts %}
+    <option value="{{ jefe.telefono }}" data-name="{{ jefe.nombre }}" data-area="{{ jefe.area }}">
+      {{ jefe.nombre }}{% if jefe.area %} - {{ jefe.area }}{% endif %}
+    </option>
+  {% endfor %}
+</datalist>
+
+<div class="modal fade" id="modal-enviar-jefe-staff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="form-enviar-jefe-staff">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title mb-1">Enviar solicitud al jefe</h5>
+          <p class="text-muted small mb-0">Guarde el contacto y abra WhatsApp con el mensaje preparado.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small mb-3"><span class="text-muted">Colaborador:</span> <strong id="whatsapp-staff-employee">—</strong></p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="whatsapp-manager-name" class="form-label small fw-medium">Nombre del jefe</label>
+            <input class="form-control" id="whatsapp-manager-name" required>
+          </div>
+          <div class="col-md-6">
+            <label for="whatsapp-manager-area" class="form-label small fw-medium">Jefe de área</label>
+            <input class="form-control" id="whatsapp-manager-area" placeholder="Ej: Operaciones">
+          </div>
+          <div class="col-12">
+            <label for="whatsapp-manager-phone" class="form-label small fw-medium">Número de WhatsApp</label>
+            <input class="form-control" id="whatsapp-manager-phone" list="jefes-guardados" placeholder="Ej: 3001234567" required>
+            <div class="form-text">Si el número ya fue guardado, se autorrellenarán nombre y área.</div>
+          </div>
+        </div>
+        <div class="whatsapp-preview mt-3">
+          <strong>Mensaje que se enviará:</strong>
+          <p id="whatsapp-message-preview" class="mb-0"></p>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-whatsapp me-1"></i> Enviar WhatsApp
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modal-preparar-tarjeta-staff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form method="post" class="modal-content preview-modal" id="form-preparar-tarjeta-staff">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title mb-1">Vista previa de felicitación</h5>
+          <p class="text-muted small mb-0">Revise la tarjeta, mensaje institucional y mensaje del jefe antes de crear el borrador.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 small mb-3">
+          <div class="col-md-6">
+            <span class="text-muted">Nombre:</span> <strong id="preview-staff-name-meta">—</strong><br>
+            <span class="text-muted">Correo:</span> <span id="preview-staff-email-meta">—</span>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted">Empresa:</span> <span id="preview-staff-company-meta">—</span><br>
+            <span class="text-muted">Cargo:</span> <span id="preview-staff-cargo-meta">—</span>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="page-title mb-0">Vista previa de tarjeta</h6>
+            <span class="badge badge-actualizado">Plantilla actual</span>
+          </div>
+          <div class="staff-real-card-preview">
+            <div class="staff-real-card-loading" id="preview-staff-card-loading">
+              Generando tarjeta con plantilla de la empresa...
+            </div>
+            <img class="d-none" id="preview-staff-card-image" alt="Vista previa de tarjeta de cumpleaños">
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <label for="preview-staff-greeting" class="form-label fw-semibold page-title">Saludo</label>
+          <input class="form-control" id="preview-staff-greeting" name="saludo" value="Hola, esperamos que tengas un día maravilloso.">
+        </div>
+
+        <div class="preview-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label for="preview-staff-company-message" class="form-label fw-semibold page-title mb-0">Mensaje institucional <span class="text-muted fw-normal small">(correo)</span></label>
+            <span class="badge badge-actualizado">Mensaje de empresa</span>
+          </div>
+          <textarea class="form-control" id="preview-staff-company-message" name="mensaje" rows="4"></textarea>
+        </div>
+
+        <div class="preview-section">
+          <label for="preview-staff-manager-message" class="form-label fw-semibold page-title">Mensaje del jefe <span class="text-muted fw-normal small">(correo)</span></label>
+          <textarea class="form-control" id="preview-staff-manager-message" name="mensaje_jefe" rows="4"
+            placeholder="Sin mensaje del jefe. Puede escribir uno aquí..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-contrate">
+          <i class="bi bi-image me-1"></i> Generar tarjeta y borrador
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="modal-mensaje-jefe-staff" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" class="modal-content" id="form-mensaje-jefe-staff">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title mb-1">Mensaje del jefe</h5>
+          <p class="text-muted small mb-0">Este mensaje se agregará al correo de Outlook.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small mb-2"><span class="text-muted">Colaborador:</span> <strong id="mensaje-jefe-nombre">—</strong></p>
+        <label for="mensaje-jefe-texto" class="form-label small fw-medium">Felicitación del jefe</label>
+        <textarea class="form-control" id="mensaje-jefe-texto" name="mensaje_jefe" rows="6"
+          placeholder="Ejemplo: Gracias por tu compromiso y dedicación. Te deseamos un cumpleaños lleno de alegría y éxitos."></textarea>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-contrate">Guardar mensaje</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

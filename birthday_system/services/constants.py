@@ -1,0 +1,29 @@
+APP_NAME = "CONTRATE - Tarjetas Automáticas de Cumpleaños"
+APP_TIMEZONE = "America/Bogota"
+
+EMPRESAS_CARGA = ["CONTRATE", "BPO CONTRATE", "WORK AND TALENT"]
+NOMINAS_STAFF = EMPRESAS_CARGA
+
+MAX_PLANTILLAS_ACTIVAS = 5
+MAX_MENSAJES_ACTIVOS = 5
+MAX_LONGITUD_MENSAJE = 1000
+MAX_TAMANO_IMAGEN = 5 * 1024 * 1024
+
+EQUIVALENCIAS_ENCABEZADOS = {
+    "nombre": ["NOMBRE", "NOMBRE EMPLEADO", "EMPLEADO", "NOMBRES", "NOMBRE COMPLETO"],
+    "fecha_nacimiento": [
+        "F. NACIMIENTO",
+        "FECHA NACIMIENTO",
+        "FECHA DE NACIMIENTO",
+        "NACIMIENTO",
+        "F_NACIMIENTO",
+    ],
+    "correo": ["CORREO", "CORREO ELECTRONICO", "EMAIL", "E-MAIL", "CORREO PERSONAL"],
+    "nomina": ["NOMINA", "NÓMINA", "EMPRESA NOMINA"],
+    "retiro": ["RETIRO", "FECHA RETIRO", "F RETIRO", "FECHA DE RETIRO"],
+    "aviso": ["AVISO", "ESTADO", "ESTADO EMPLEADO", "ACTIVO", "SITUACION", "ESTATUS"],
+    "cargo": ["CARGO", "PUESTO", "CARGO ACTUAL"],
+    "ciudad": ["CIUDAD", "MUNICIPIO", "SEDE"],
+}
+
+COLUMNAS_OBLIGATORIAS = ["nombre", "fecha_nacimiento", "correo", "nomina"]

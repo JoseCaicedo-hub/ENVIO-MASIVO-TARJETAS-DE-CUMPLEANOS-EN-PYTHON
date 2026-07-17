@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Plantillas{% endblock %}
+{% block content %}
+<div class="module-heading">
+  <div>
+    <h2 class="h4 page-title fw-semibold">Plantillas</h2>
+    <p class="text-muted small mb-0">Máximo 5 plantillas activas por empresa.</p>
+  </div>
+  <span class="module-counter">{{ templates|length }} plantilla(s)</span>
+</div>
+
+<div class="card management-form-card mb-4"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label small">Empresa</label><select name="empresa" class="form-select"><option>CONTRATE</option><option>BPO CONTRATE</option><option>WORK AND TALENT</option></select></div>
+    <div class="col-md-3"><label class="form-label small">Nombre</label><input name="nombre" class="form-control" required></div>
+    <div class="col-md-4"><label class="form-label small">Imagen</label><input type="file" name="imagen" class="form-control" accept=".jpg,.jpeg,.png" required></div>
+    <div class="col-md-2"><button class="btn btn-contrate w-100">Guardar</button></div>
+  </form>
+</div></div>
+
+<div class="management-grid">
+  {% for item in templates %}
+  <article class="management-card template-management-card">
+    <div class="template-card-preview">
+      <img src="{{ url_for('templates_module.ver_archivo', template_id=item.id) }}" alt="{{ item.nombre_plantilla }}">
+    </div>
+    <div class="management-card-body">
+      <div class="management-card-header">
+        <div>
+          <h3 title="{{ item.nombre_plantilla }}">{{ item.nombre_plantilla }}</h3>
+          <p>{{ item.empresa }}</p>
+        </div>
+        <span class="status-badge {{ 'is-active' if item.activa else 'is-inactive' }}">{{ 'Activa' if item.activa else 'Inactiva' }}</span>
+      </div>
+      <p class="management-updated">Actualizado: {{ item.fecha_actualizacion or 'Sin fecha' }}</p>
+    </div>
+    <div class="management-actions">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-contrate"
+        data-bs-toggle="modal"
+        data-bs-target="#modal-reemplazar-plantilla"
+        data-template-name="{{ item.nombre_plantilla }}"
+        data-template-action="{{ url_for('templates_module.reemplazar_plantilla', template_id=item.id) }}"
+      >Reemplazar</button>
+      <form method="post" action="{{ url_for('templates_module.activar_plantilla', template_id=item.id) }}">
+        <input type="hidden" name="active" value="{{ '0' if item.activa else '1' }}">
+        <button class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if item.activa else 'Activar' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('templates_module.eliminar_plantilla', template_id=item.id) }}" onsubmit="return confirm('¿Desea eliminar esta plantilla?');">
+        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state-card">No hay plantillas registradas.</div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="modal-reemplazar-plantilla" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" enctype="multipart/form-data" id="form-reemplazar-plantilla">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title">Reemplazar plantilla</h5>
+          <p class="text-muted small mb-0">Seleccione una nueva imagen para esta tarjeta.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <label for="replace-template-name" class="form-label small">Nombre</label>
+        <input class="form-control mb-3" id="replace-template-name" name="nombre" required>
+        <label for="replace-template-file" class="form-label small">Nueva imagen</label>
+        <input class="form-control" id="replace-template-file" type="file" name="imagen" accept=".jpg,.jpeg,.png" required>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-contrate">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

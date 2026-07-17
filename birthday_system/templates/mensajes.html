@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Mensajes{% endblock %}
+{% block content %}
+<div class="module-heading">
+  <div>
+    <h2 class="h4 page-title fw-semibold">Mensajes</h2>
+    <p class="text-muted small mb-0">Máximo 5 mensajes activos por empresa.</p>
+  </div>
+  <span class="module-counter">{{ messages|length }} mensaje(s)</span>
+</div>
+
+<div class="card management-form-card mb-4"><div class="card-body">
+  <form method="post" class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label small">Empresa</label><select name="empresa" class="form-select"><option>CONTRATE</option><option>BPO CONTRATE</option><option>WORK AND TALENT</option></select></div>
+    <div class="col-md-3"><label class="form-label small">Nombre</label><input name="nombre" class="form-control" required></div>
+    <div class="col-md-4"><label class="form-label small">Mensaje</label><textarea name="mensaje" class="form-control" rows="3" required></textarea></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-contrate w-100">Guardar</button></div>
+  </form>
+</div></div>
+
+<div class="management-grid">
+  {% for item in messages %}
+  <article class="management-card message-management-card">
+    <div class="management-card-body">
+      <div class="management-card-header">
+        <div>
+          <h3 title="{{ item.nombre_mensaje }}">{{ item.nombre_mensaje }}</h3>
+          <p>{{ item.empresa }}</p>
+        </div>
+        <span class="status-badge {{ 'is-active' if item.activo else 'is-inactive' }}">{{ 'Activo' if item.activo else 'Inactivo' }}</span>
+      </div>
+      <p class="management-updated">Actualizado: {{ item.fecha_actualizacion or 'Sin fecha' }}</p>
+    </div>
+    <div class="message-card-copy">
+      {{ item.mensaje }}
+    </div>
+    <div class="management-actions">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-contrate"
+        data-bs-toggle="modal"
+        data-bs-target="#modal-editar-mensaje"
+        data-message-name="{{ item.nombre_mensaje }}"
+        data-message-body="{{ item.mensaje }}"
+        data-message-action="{{ url_for('messages_module.editar_mensaje', message_id=item.id) }}"
+      >Editar</button>
+      <form method="post" action="{{ url_for('messages_module.activar_mensaje', message_id=item.id) }}">
+        <input type="hidden" name="active" value="{{ '0' if item.activo else '1' }}">
+        <button class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if item.activo else 'Activar' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('messages_module.eliminar_mensaje', message_id=item.id) }}" onsubmit="return confirm('¿Desea eliminar este mensaje?');">
+        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state-card">No hay mensajes registrados.</div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="modal-editar-mensaje" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" id="form-editar-mensaje">
+      <div class="modal-header border-0">
+        <div>
+          <h5 class="modal-title page-title">Editar mensaje</h5>
+          <p class="text-muted small mb-0">Actualice el nombre o contenido del mensaje corporativo.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <label for="edit-message-name" class="form-label small">Nombre</label>
+        <input class="form-control mb-3" id="edit-message-name" name="nombre" required>
+        <label for="edit-message-body" class="form-label small">Mensaje</label>
+        <textarea class="form-control" id="edit-message-body" name="mensaje" rows="6" required></textarea>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-contrate">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

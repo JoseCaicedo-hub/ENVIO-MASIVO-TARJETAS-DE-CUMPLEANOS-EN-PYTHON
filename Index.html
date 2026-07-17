@@ -1,0 +1,5189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CONTRATE — Tarjetas Automáticas de Cumpleaños</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+  :root {
+    --sidebar-width: 260px;
+    --navbar-height: 56px;
+
+    /* Paleta CONTRATE — naranja marca #FC7208 */
+    --naranja-primario: #FC7208;
+    --naranja-medio: #FD9339;
+    --naranja-claro: #FEC89A;
+    --naranja-muy-claro: #FFF7ED;
+    --naranja-texto: #FC7208;
+    --naranja-oscuro: #E06507;
+    --naranja-intenso: #C85606;
+    --naranja-rgb: 252, 114, 8;
+    --blanco: #ffffff;
+    --gris-texto: #343a40;
+    --gris-suave: #868e96;
+
+    --navbar-bg: linear-gradient(135deg, #FD9339 0%, #FC7208 55%, #E06507 100%);
+    --sidebar-bg: var(--blanco);
+    --sidebar-hover: #FFF7ED;
+    --sidebar-active: var(--naranja-primario);
+    --body-bg: #FFF9F5;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--body-bg);
+    color: var(--gris-texto);
+    overflow-x: hidden;
+  }
+
+  /* Navbar */
+  .app-navbar {
+    height: var(--navbar-height);
+    z-index: 1030;
+    background: var(--navbar-bg) !important;
+    border-bottom: none;
+    box-shadow: 0 2px 14px rgba(var(--naranja-rgb), 0.35);
+  }
+
+  .app-navbar .container-fluid {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--navbar-height);
+  }
+
+  .navbar-brand-text {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.35rem 0.5rem;
+    line-height: 1.2;
+    color: var(--blanco);
+    text-align: center;
+    max-width: calc(100% - 4.5rem);
+    pointer-events: none;
+  }
+
+  .brand-empresa {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-separador {
+    font-weight: 300;
+  }
+
+  .brand-gestion {
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .btn-toggle-menu {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    color: var(--blanco);
+    border: 1px solid var(--blanco);
+    background: transparent;
+  }
+
+  .btn-toggle-menu:hover {
+    color: var(--naranja-texto);
+    background: var(--blanco);
+    border-color: var(--blanco);
+  }
+
+  /* Sidebar */
+  .app-sidebar {
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--navbar-height));
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--naranja-claro);
+    box-shadow: 2px 0 14px rgba(var(--naranja-rgb), 0.12);
+    transition: transform 0.3s ease, width 0.3s ease;
+    z-index: 1020;
+    overflow-y: auto;
+  }
+
+  .app-sidebar.collapsed {
+    transform: translateX(calc(-1 * var(--sidebar-width)));
+  }
+
+  .app-sidebar .nav-link {
+    color: var(--naranja-oscuro);
+    border-radius: 0.5rem;
+    margin: 0.125rem 0.75rem;
+    padding: 0.625rem 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .app-sidebar .nav-link:hover {
+    background-color: var(--sidebar-hover);
+    color: var(--naranja-texto);
+  }
+
+  .app-sidebar .nav-link.active {
+    background: linear-gradient(135deg, #FD9339 0%, #FC7208 100%);
+    color: var(--blanco);
+    box-shadow: 0 3px 10px rgba(var(--naranja-rgb), 0.4);
+    font-weight: 600;
+  }
+
+  .app-sidebar .nav-link i {
+    font-size: 1.1rem;
+    width: 1.25rem;
+    text-align: center;
+  }
+
+  /* Contenido principal */
+  .app-main {
+    margin-top: var(--navbar-height);
+    margin-left: var(--sidebar-width);
+    padding: 1.5rem;
+    min-height: calc(100vh - var(--navbar-height));
+    transition: margin-left 0.3s ease;
+  }
+
+  .app-main.expanded {
+    margin-left: 0;
+  }
+
+  .page-title {
+    color: var(--naranja-texto);
+  }
+
+  .badge-actualizado {
+    background-color: var(--naranja-claro) !important;
+    color: var(--naranja-texto) !important;
+    font-weight: 500;
+  }
+
+  /* KPI Cards */
+  .kpi-card {
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.75rem;
+    background: var(--blanco);
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.12);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--naranja-medio);
+    box-shadow: 0 6px 16px rgba(var(--naranja-rgb), 0.2);
+  }
+
+  .kpi-label {
+    color: var(--gris-suave);
+    font-size: 0.875rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--naranja-texto);
+  }
+
+  .kpi-value.text-danger {
+    color: #c92a2a !important;
+  }
+
+  /* Placeholder vistas */
+  .card-placeholder {
+    border: 1px solid var(--naranja-claro);
+    background: var(--blanco);
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.1);
+  }
+
+  .card-placeholder .bi-tools {
+    color: var(--naranja-primario) !important;
+    font-size: 3.5rem !important;
+  }
+
+  .card-config {
+    border: 1px solid var(--naranja-claro);
+    background: var(--blanco);
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.1);
+  }
+
+  .btn-contrate {
+    background-color: var(--naranja-primario);
+    border-color: var(--naranja-primario);
+    color: var(--blanco);
+  }
+
+  .btn-contrate:hover,
+  .btn-contrate:focus {
+    background-color: var(--naranja-oscuro);
+    border-color: var(--naranja-oscuro);
+    color: var(--blanco);
+    box-shadow: 0 4px 12px rgba(var(--naranja-rgb), 0.35);
+  }
+
+  .btn-outline-contrate {
+    color: var(--naranja-texto);
+    border-color: var(--naranja-primario);
+  }
+
+  .btn-outline-contrate:hover {
+    background-color: var(--naranja-primario);
+    border-color: var(--naranja-primario);
+    color: var(--blanco);
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--naranja-medio);
+    box-shadow: 0 0 0 0.2rem rgba(var(--naranja-rgb), 0.22);
+  }
+
+  .tabla-cargas {
+    font-size: 0.875rem;
+  }
+
+  .tabla-cargas thead th {
+    background-color: var(--naranja-muy-claro);
+    color: var(--naranja-texto);
+    font-weight: 600;
+    border-bottom: 2px solid var(--naranja-claro);
+  }
+
+  /* Plantillas */
+  .galeria-plantillas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card-plantilla {
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.75rem;
+    background: var(--blanco);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card-plantilla:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(var(--naranja-rgb), 0.18);
+  }
+
+  .plantilla-preview {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: var(--naranja-muy-claro);
+    display: block;
+  }
+
+  .plantilla-preview-placeholder {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--naranja-muy-claro);
+    color: var(--gris-suave);
+    font-size: 2.5rem;
+  }
+
+  .badge-activa {
+    background-color: #d3f9d8 !important;
+    color: #2b8a3e !important;
+  }
+
+  .badge-inactiva {
+    background-color: #f1f3f5 !important;
+    color: #868e96 !important;
+  }
+
+  /* Mensajes */
+  .galeria-mensajes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card-mensaje {
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.75rem;
+    background: var(--blanco);
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mensaje-preview {
+    background: var(--naranja-muy-claro);
+    border-bottom: 1px solid var(--naranja-claro);
+    padding: 1rem;
+    font-size: 0.9rem;
+    color: var(--gris-texto);
+    flex-grow: 1;
+    min-height: 100px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Staff */
+  .galeria-cumpleanos-staff {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card-cumple-staff {
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.75rem;
+    background: var(--blanco);
+    box-shadow: 0 2px 8px rgba(var(--naranja-rgb), 0.1);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-cumple-staff .cumple-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--naranja-muy-claro) 0%, var(--naranja-claro) 100%);
+    color: var(--naranja-oscuro);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .badge-sin-correo {
+    background-color: #ffe3e3 !important;
+    color: #c92a2a !important;
+    font-weight: 600;
+  }
+
+  .badge-mensaje-jefe {
+    background-color: #d0ebff !important;
+    color: #1864ab !important;
+    font-weight: 500;
+  }
+
+  .tabla-staff {
+    font-size: 0.875rem;
+  }
+
+  .tabla-staff thead th {
+    background-color: var(--naranja-muy-claro);
+    color: var(--naranja-texto);
+    font-weight: 600;
+    border-bottom: 2px solid var(--naranja-claro);
+    white-space: nowrap;
+  }
+
+  .staff-section-loader {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .paginacion-mision-wrap {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--naranja-claro);
+  }
+
+  .paginacion-mision-wrap .pagination {
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .paginacion-mision-wrap .page-link {
+    min-width: 2.1rem;
+    text-align: center;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.35rem;
+  }
+
+  .toast-contrate {
+    border-left: 4px solid var(--naranja-primario);
+  }
+
+  .felicitacion-preview-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    border: 1px solid var(--naranja-claro);
+    background: var(--naranja-muy-claro);
+  }
+
+  .felicitacion-preview-tarjeta-wrap {
+    display: flex;
+    justify-content: center;
+    background: var(--naranja-muy-claro);
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+
+  #felicitacion-preview-canvas {
+    max-width: 100%;
+    max-height: 340px;
+    width: auto;
+    height: auto;
+    display: block;
+    border-radius: 0.35rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .felicitacion-resultado-img {
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    border: 1px solid var(--naranja-claro);
+    background: var(--naranja-muy-claro);
+  }
+
+  .felicitacion-seccion {
+    border: 1px solid var(--naranja-claro);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    background: var(--blanco);
+    margin-bottom: 1rem;
+  }
+
+  .felicitacion-seccion h6 {
+    color: var(--naranja-texto);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .felicitacion-listo-outlook {
+    background: #d3f9d8;
+    color: #2b8a3e;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+  }
+
+  /* Panel público jefe */
+  body.modo-panel-jefe {
+    background: linear-gradient(160deg, var(--naranja-muy-claro) 0%, #fff 45%, var(--naranja-claro) 100%);
+  }
+
+  .panel-jefe-header {
+    background: var(--navbar-bg);
+    color: var(--blanco);
+    padding: 1rem 1.25rem;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(217, 72, 15, 0.15);
+  }
+
+  .panel-jefe-header .brand-empresa {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-size: 1.1rem;
+  }
+
+  .panel-jefe-header .brand-gestion {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.95;
+    margin-top: 0.15rem;
+  }
+
+  .panel-jefe-wrapper {
+    min-height: calc(100vh - 72px);
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .panel-jefe-card {
+    max-width: 520px;
+    width: 100%;
+    border: 1px solid var(--naranja-claro);
+    border-radius: 1rem;
+    background: var(--blanco);
+    box-shadow: 0 8px 32px rgba(var(--naranja-rgb), 0.2);
+    overflow: hidden;
+  }
+
+  .panel-jefe-hero {
+    background: linear-gradient(135deg, var(--naranja-primario) 0%, var(--naranja-medio) 100%);
+    color: var(--blanco);
+    padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+
+  .panel-jefe-icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin: 0 auto 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .panel-jefe-nombre {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.35rem;
+  }
+
+  .panel-jefe-empresa-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 2rem;
+    padding: 0.25rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .panel-jefe-body {
+    padding: 1.5rem;
+  }
+
+  .panel-jefe-intro {
+    font-size: 0.95rem;
+    color: var(--gris-texto);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+  }
+
+  .panel-jefe-validez {
+    font-size: 0.8rem;
+    color: var(--gris-suave);
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  /* Loader */
+  #loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 248, 240, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+
+  #loader-overlay.visible {
+    display: flex;
+  }
+
+  #loader-overlay .spinner-border {
+    color: var(--naranja-primario) !important;
+  }
+
+  /* Responsive */
+  @media (max-width: 991.98px) {
+    .app-sidebar {
+      transform: translateX(calc(-1 * var(--sidebar-width)));
+    }
+
+    .app-sidebar.show {
+      transform: translateX(0);
+    }
+
+    .app-main {
+      margin-left: 0;
+    }
+  }
+  </style>
+</head>
+<body>
+
+  <!-- Parámetros del enlace público (inyectados por doGet en el servidor) -->
+  <input type="hidden" id="inicial-accion" value="<?= accionInicial ?>">
+  <input type="hidden" id="inicial-token" value="<?= tokenInicial ?>">
+
+  <div id="app-interna">
+
+  <!-- Navbar -->
+  <nav class="navbar app-navbar fixed-top">
+    <div class="container-fluid">
+      <button class="btn btn-sm me-2 btn-toggle-menu" id="btn-toggle-sidebar" type="button"
+        aria-label="Alternar menú">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="navbar-brand-text mb-0">
+        <span class="brand-empresa">CONTRATE</span>
+        <span class="brand-separador d-none d-sm-inline">|</span>
+        <span class="brand-gestion">Tarjetas Automáticas de Cumpleaños</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="app-sidebar" id="sidebar">
+    <nav class="nav flex-column py-3">
+      <a class="nav-link active" href="#" data-vista="dashboard">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link" href="#" data-vista="staff">
+        <i class="bi bi-people"></i> Staff
+      </a>
+      <a class="nav-link" href="#" data-vista="mision">
+        <i class="bi bi-briefcase"></i> Misión
+      </a>
+      <a class="nav-link" href="#" data-vista="plantillas">
+        <i class="bi bi-file-earmark-text"></i> Plantillas
+      </a>
+      <a class="nav-link" href="#" data-vista="mensajes">
+        <i class="bi bi-envelope"></i> Mensajes
+      </a>
+      <a class="nav-link" href="#" data-vista="historial">
+        <i class="bi bi-clock-history"></i> Historial
+      </a>
+      <a class="nav-link" href="#" data-vista="configuracion">
+        <i class="bi bi-gear"></i> Configuración
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Área principal -->
+  <main class="app-main" id="contenido">
+
+    <!-- DASHBOARD -->
+    <div id="vista-dashboard">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="h4 mb-1 fw-semibold page-title">Dashboard</h2>
+          <p class="text-muted mb-0 small">Resumen general del sistema</p>
+        </div>
+        <span class="badge badge-actualizado" id="dashboard-actualizado">—</span>
+      </div>
+
+      <div class="row g-3 g-lg-4">
+        <div class="col-sm-6 col-xl">
+          <div class="card kpi-card h-100">
+            <div class="card-body">
+              <p class="kpi-label mb-0">Cumpleaños Staff hoy</p>
+              <div class="kpi-value" id="kpi-staff">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+          <div class="card kpi-card h-100">
+            <div class="card-body">
+              <p class="kpi-label mb-0">Cumpleaños Misión hoy</p>
+              <div class="kpi-value" id="kpi-mision">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+          <div class="card kpi-card h-100">
+            <div class="card-body">
+              <p class="kpi-label mb-0">Borradores pendientes</p>
+              <div class="kpi-value" id="kpi-borradores">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+          <div class="card kpi-card h-100">
+            <div class="card-body">
+              <p class="kpi-label mb-0">Correos enviados hoy</p>
+              <div class="kpi-value" id="kpi-correos">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+          <div class="card kpi-card h-100">
+            <div class="card-body">
+              <p class="kpi-label mb-0">Errores</p>
+              <div class="kpi-value text-danger" id="kpi-errores">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAFF -->
+    <div id="vista-staff" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="h4 mb-1 fw-semibold page-title">Staff</h2>
+          <p class="text-muted mb-0 small">Cumpleaños del día y base general de colaboradores STAFF</p>
+        </div>
+        <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-refrescar-staff">
+          <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
+        </button>
+      </div>
+
+      <div id="staff-alerta"></div>
+
+      <!-- Sección 1: Cumpleaños -->
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h3 class="h6 fw-semibold page-title mb-1">
+                <i class="bi bi-cake2 me-1"></i> Cumpleaños
+              </h3>
+              <p class="text-muted small mb-0" id="staff-cumple-resumen">
+                Elija la fecha para ver quién cumple y preparar borradores en Outlook.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label for="staff-fecha-cumple" class="small text-muted mb-0">Fecha</label>
+              <input type="date" class="form-control form-control-sm" id="staff-fecha-cumple"
+                style="width: auto; min-width: 10.5rem;">
+              <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-staff-fecha-hoy">Hoy</button>
+              <span class="badge badge-actualizado" id="staff-cumple-actualizado">—</span>
+            </div>
+          </div>
+          <div id="galeria-cumpleanos-staff" class="galeria-cumpleanos-staff">
+            <div class="text-center text-muted py-4 w-100 staff-section-loader">
+              <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
+              Cargando cumpleañeros...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección 2: Base general STAFF -->
+      <div class="card card-config border-0">
+        <div class="card-body p-4">
+          <h3 class="h6 fw-semibold page-title mb-3">
+            <i class="bi bi-table me-1"></i> Base general STAFF
+          </h3>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-4">
+              <label for="staff-busqueda" class="form-label small fw-medium mb-1">Buscador general</label>
+              <input type="search" class="form-control" id="staff-busqueda"
+                placeholder="Nombre, cargo, correo, ciudad...">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="staff-filtro-empresa" class="form-label small fw-medium mb-1">Empresa</label>
+              <select class="form-select" id="staff-filtro-empresa">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="staff-filtro-ciudad" class="form-label small fw-medium mb-1">Ciudad</label>
+              <select class="form-select" id="staff-filtro-ciudad">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="staff-filtro-mes" class="form-label small fw-medium mb-1">Mes cumpleaños</label>
+              <select class="form-select" id="staff-filtro-mes">
+                <option value="">Todos</option>
+                <option value="1">Enero</option>
+                <option value="2">Febrero</option>
+                <option value="3">Marzo</option>
+                <option value="4">Abril</option>
+                <option value="5">Mayo</option>
+                <option value="6">Junio</option>
+                <option value="7">Julio</option>
+                <option value="8">Agosto</option>
+                <option value="9">Septiembre</option>
+                <option value="10">Octubre</option>
+                <option value="11">Noviembre</option>
+                <option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div class="col-lg-2 d-flex align-items-end">
+              <button type="button" class="btn btn-contrate w-100" id="btn-filtrar-staff">
+                <i class="bi bi-funnel me-1"></i> Filtrar
+              </button>
+            </div>
+          </div>
+
+          <p class="text-muted small mb-2" id="staff-resumen-tabla">—</p>
+
+          <div class="table-responsive">
+            <table class="table table-hover tabla-staff mb-0">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Empresa</th>
+                  <th>Cargo</th>
+                  <th>Ciudad</th>
+                  <th>Correo</th>
+                  <th>Fecha nacimiento</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-staff-body">
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4 staff-section-loader">
+                    <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
+                    Cargando base STAFF...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="mt-3" id="staff-paginacion" aria-label="Paginación STAFF"></nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- MISIÓN -->
+    <div id="vista-mision" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="h4 mb-1 fw-semibold page-title">Misión</h2>
+          <p class="text-muted mb-0 small">Cumpleaños del personal en misión y preparación de borradores en Outlook</p>
+        </div>
+        <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-refrescar-mision">
+          <i class="bi bi-arrow-clockwise me-1"></i> Actualizar
+        </button>
+      </div>
+
+      <div id="mision-alerta"></div>
+
+      <!-- Cumpleaños -->
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h3 class="h6 fw-semibold page-title mb-1">
+                <i class="bi bi-cake2 me-1"></i> Cumpleaños
+              </h3>
+              <p class="text-muted small mb-0" id="mision-cumple-resumen">
+                Elija la fecha para ver quién cumple y preparar borradores en Outlook.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label for="mision-fecha-cumple" class="small text-muted mb-0">Fecha</label>
+              <input type="date" class="form-control form-control-sm" id="mision-fecha-cumple"
+                style="width: auto; min-width: 10.5rem;">
+              <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-mision-fecha-hoy">Hoy</button>
+              <span class="badge badge-actualizado" id="mision-cumple-actualizado">—</span>
+            </div>
+          </div>
+          <div id="galeria-cumpleanos-mision" class="galeria-cumpleanos-staff">
+            <div class="text-center text-muted py-4 w-100">
+              Abra esta vista para ver los cumpleañeros de hoy.
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+            <p class="text-muted small mb-0" id="mision-borradores-masivos-ayuda">
+              Cree todos los borradores de la fecha seleccionada en un solo paso (tarjeta personalizada por persona).
+            </p>
+            <button type="button" class="btn btn-contrate btn-sm" id="btn-mision-borradores-todos" disabled>
+              <i class="bi bi-envelopes me-1"></i> Generar todos los borradores
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla principal -->
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h6 fw-semibold page-title mb-0">
+              <i class="bi bi-table me-1"></i> Base Misión
+              <span class="badge badge-actualizado ms-2" id="mision-total-badge">—</span>
+            </h3>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="btn-borrar-base-mision">
+              <i class="bi bi-trash me-1"></i> Borrar base de datos
+            </button>
+          </div>
+          <p class="text-muted small mb-3 mb-md-3">
+            Los archivos Excel se cargan desde <strong>Configuración</strong>. Aquí solo se consulta y administra la base de misión.
+          </p>
+
+          <div class="row g-3 mb-3">
+            <div class="col-lg-4">
+              <label for="mision-busqueda" class="form-label small fw-medium mb-1">Buscador</label>
+              <input type="search" class="form-control" id="mision-busqueda" placeholder="Nombre o correo...">
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="mision-filtro-empresa" class="form-label small fw-medium mb-1">Empresa / Nómina</label>
+              <select class="form-select" id="mision-filtro-empresa">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="mision-filtro-mes" class="form-label small fw-medium mb-1">Mes cumpleaños</label>
+              <select class="form-select" id="mision-filtro-mes">
+                <option value="">Todos</option>
+                <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+              <label for="mision-filtro-estado" class="form-label small fw-medium mb-1">Estado</label>
+              <select class="form-select" id="mision-filtro-estado">
+                <option value="">Todos</option>
+                <option value="ACTIVO">Activo</option>
+                <option value="INACTIVO">Inactivo</option>
+                <option value="RETIRADO">Retirado</option>
+              </select>
+            </div>
+            <div class="col-lg-2 d-flex align-items-end">
+              <button type="button" class="btn btn-contrate w-100" id="btn-filtrar-mision">
+                <i class="bi bi-funnel me-1"></i> Filtrar
+              </button>
+            </div>
+          </div>
+
+          <p class="text-muted small mb-2" id="mision-resumen-tabla">—</p>
+
+          <div class="table-responsive">
+            <table class="table table-hover tabla-staff mb-0">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Empresa / Nómina</th>
+                  <th>Correo</th>
+                  <th>Fecha nacimiento</th>
+                  <th>Estado</th>
+                  <th>Último borrador</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-mision-body">
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-4">Use el botón Actualizar si no ve datos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <nav class="mt-3" id="mision-paginacion" aria-label="Paginación Misión"></nav>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANTILLAS -->
+    <div id="vista-plantillas" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="h4 mb-1 fw-semibold page-title">Plantillas</h2>
+          <p class="text-muted mb-0 small">Máximo 5 plantillas activas por empresa STAFF</p>
+        </div>
+        <button type="button" class="btn btn-contrate" id="btn-nueva-plantilla">
+          <i class="bi bi-plus-circle me-1"></i> Nueva plantilla
+        </button>
+      </div>
+
+      <div id="plantillas-alerta"></div>
+
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="filtro-empresa-plantillas" class="form-label small fw-medium mb-1">Empresa</label>
+              <select class="form-select" id="filtro-empresa-plantillas">
+                <option value="">Todas las empresas</option>
+                <option value="CONTRATE">CONTRATE</option>
+                <option value="BPO CONTRATE">BPO CONTRATE</option>
+                <option value="WORK AND TALENT">WORK AND TALENT</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <p class="text-muted small mb-0" id="resumen-plantillas">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="galeria-plantillas" class="galeria-plantillas">
+        <div class="text-center text-muted py-5 w-100">Cargando plantillas...</div>
+      </div>
+    </div>
+    <!-- MENSAJES -->
+    <div id="vista-mensajes" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="h4 mb-1 fw-semibold page-title">Mensajes</h2>
+          <p class="text-muted mb-0 small">Máximo 5 mensajes activos por empresa STAFF</p>
+        </div>
+        <button type="button" class="btn btn-contrate" id="btn-nuevo-mensaje">
+          <i class="bi bi-plus-circle me-1"></i> Nueva plantilla de mensaje
+        </button>
+      </div>
+
+      <div id="mensajes-alerta"></div>
+
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="filtro-empresa-mensajes" class="form-label small fw-medium mb-1">Empresa</label>
+              <select class="form-select" id="filtro-empresa-mensajes">
+                <option value="">Todas las empresas</option>
+                <option value="CONTRATE">CONTRATE</option>
+                <option value="BPO CONTRATE">BPO CONTRATE</option>
+                <option value="WORK AND TALENT">WORK AND TALENT</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <p class="text-muted small mb-0" id="resumen-mensajes">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="galeria-mensajes" class="galeria-mensajes">
+        <div class="text-center text-muted py-5 w-100">Cargando mensajes...</div>
+      </div>
+    </div>
+    <div id="vista-historial" class="d-none"></div>
+
+    <!-- CONFIGURACIÓN -->
+    <div id="vista-configuracion" class="d-none">
+      <div class="mb-4">
+        <h2 class="h4 mb-1 fw-semibold page-title">Configuración</h2>
+        <p class="text-muted mb-0 small">Administración del sistema</p>
+      </div>
+
+      <div id="carga-alerta"></div>
+
+      <!-- Carga de Bases RH -->
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-4">
+          <h3 class="h6 fw-semibold page-title mb-3">
+            <i class="bi bi-cloud-upload me-1"></i> Carga de Bases RH
+          </h3>
+
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="select-empresa-carga" class="form-label small fw-medium">Empresa</label>
+              <select class="form-select" id="select-empresa-carga">
+                <option value="CONTRATE">CONTRATE</option>
+                <option value="BPO CONTRATE">BPO CONTRATE</option>
+                <option value="WORK AND TALENT">WORK AND TALENT</option>
+              </select>
+            </div>
+
+            <div class="col-md-5">
+              <label for="input-archivo-carga" class="form-label small fw-medium">Archivo</label>
+              <input class="form-control" type="file" id="input-archivo-carga"
+                accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+              <div class="form-text">Extensiones permitidas: CSV y XLSX</div>
+            </div>
+
+            <div class="col-md-3 d-grid">
+              <button type="button" class="btn btn-contrate" id="btn-procesar-archivo">
+                <i class="bi bi-file-earmark-arrow-up me-1"></i> Procesar archivo
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <p class="text-muted small mb-0">
+              Cada carga reemplaza la base anterior de la empresa seleccionada.
+            </p>
+            <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-eliminar-base">
+              <i class="bi bi-trash me-1"></i> Eliminar base
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-config border-0 mb-4">
+        <div class="card-body p-4">
+          <h3 class="h6 fw-semibold page-title mb-3">
+            <i class="bi bi-envelope-at me-1"></i> Cuenta Outlook para borradores
+          </h3>
+          <p class="text-muted small mb-3">
+            Esta cuenta se enviará a Power Automate para que los borradores se creen en el buzón correcto.
+          </p>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+              <label for="config-outlook-remitente" class="form-label small fw-medium">
+                Correo Outlook
+              </label>
+              <input type="email" class="form-control" id="config-outlook-remitente"
+                placeholder="gestionhumana@contrate.com">
+              <div class="form-text">
+                El flujo de Power Automate debe tener permisos para crear borradores en esta cuenta.
+              </div>
+            </div>
+            <div class="col-md-4 d-grid">
+              <button type="button" class="btn btn-contrate" id="btn-guardar-outlook-remitente">
+                <i class="bi bi-save me-1"></i> Guardar cuenta
+              </button>
+            </div>
+          </div>
+          <div class="mt-3" id="config-outlook-remitente-estado"></div>
+        </div>
+      </div>
+
+      <div class="card card-config border-0">
+        <div class="card-body p-4">
+          <h3 class="h6 fw-semibold page-title mb-3">
+            <i class="bi bi-clock-history me-1"></i> Historial de cargas
+          </h3>
+          <div class="table-responsive">
+            <table class="table table-hover tabla-cargas mb-0">
+              <thead>
+                <tr>
+                  <th>Empresa</th>
+                  <th>Tipo archivo</th>
+                  <th>Procesados</th>
+                  <th>Staff</th>
+                  <th>Misión</th>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-historial-cargas">
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-4">Sin cargas registradas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  </div><!-- /app-interna -->
+
+  <!-- Panel público: mensaje del jefe vía enlace personalizado -->
+  <div id="panel-jefe-publico" class="d-none">
+    <header class="panel-jefe-header">
+      <div class="brand-empresa">CONTRATE</div>
+      <span class="brand-gestion">Mensaje de cumpleaños para su colaborador</span>
+    </header>
+
+    <div class="panel-jefe-wrapper d-flex align-items-center justify-content-center">
+      <div class="panel-jefe-card">
+        <div class="panel-jefe-hero">
+          <div class="panel-jefe-icon">
+            <i class="bi bi-balloon-heart"></i>
+          </div>
+          <p class="small mb-2 opacity-75">Felicitación especial de cumpleaños</p>
+          <div class="panel-jefe-nombre" id="panel-jefe-colaborador">—</div>
+          <span class="panel-jefe-empresa-badge d-none" id="panel-jefe-empresa-badge"></span>
+        </div>
+
+        <div class="panel-jefe-body">
+          <div id="panel-jefe-carga" class="text-center py-4">
+            <div class="spinner-border text-warning" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="text-muted small mt-2 mb-0">Preparando su formulario...</p>
+          </div>
+
+          <div id="panel-jefe-error" class="d-none">
+            <div class="alert alert-danger mb-0" id="panel-jefe-error-texto"></div>
+          </div>
+
+          <div id="panel-jefe-formulario" class="d-none">
+            <p class="panel-jefe-intro mb-0">
+              Escriba unas palabras personalizadas para incluir en la tarjeta y el correo de felicitación.
+              Su mensaje será leído con mucho cariño por el equipo de Bienestar.
+            </p>
+            <label for="panel-jefe-mensaje" class="form-label small fw-medium mt-3">Su mensaje</label>
+            <textarea class="form-control mb-2" id="panel-jefe-mensaje" rows="7" maxlength="2000"
+              placeholder="Ejemplo: José Javier, gracias por tu dedicación y compromiso. ¡Que este nuevo año esté lleno de éxitos y alegría!"></textarea>
+            <div class="d-flex justify-content-between form-text mb-3">
+              <span>Máximo 2.000 caracteres</span>
+              <span id="panel-jefe-contador">0 / 2000</span>
+            </div>
+            <button type="button" class="btn btn-contrate w-100 py-2" id="btn-enviar-mensaje-jefe-publico">
+              <i class="bi bi-send me-1"></i> Enviar mensaje de felicitación
+            </button>
+            <p class="panel-jefe-validez mb-0">
+              <i class="bi bi-clock me-1"></i> Este enlace es válido por 7 días
+            </p>
+          </div>
+
+          <div id="panel-jefe-exito" class="d-none text-center py-2">
+            <div class="panel-jefe-icon mb-3" style="background:#d3f9d8;color:#2b8a3e;border-color:#b2f2bb;">
+              <i class="bi bi-check-lg"></i>
+            </div>
+            <div class="alert alert-success mb-0">
+              <span id="panel-jefe-exito-texto">¡Gracias! Su mensaje fue guardado correctamente.</span>
+            </div>
+            <p class="text-muted small mt-3 mb-0">Ya puede cerrar esta ventana con tranquilidad.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALES -->
+  <div class="modal fade" id="modal-nueva-plantilla" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Nueva plantilla</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="nueva-plantilla-empresa" class="form-label small fw-medium">Empresa</label>
+            <select class="form-select" id="nueva-plantilla-empresa">
+              <option value="CONTRATE">CONTRATE</option>
+              <option value="BPO CONTRATE">BPO CONTRATE</option>
+              <option value="WORK AND TALENT">WORK AND TALENT</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="nueva-plantilla-nombre" class="form-label small fw-medium">Nombre plantilla</label>
+            <input type="text" class="form-control" id="nueva-plantilla-nombre" maxlength="80"
+              placeholder="Ej: Cumpleaños corporativo 01">
+          </div>
+          <div class="mb-0">
+            <label for="nueva-plantilla-imagen" class="form-label small fw-medium">Imagen</label>
+            <input type="file" class="form-control" id="nueva-plantilla-imagen" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+            <div class="form-text">JPG, JPEG o PNG. Máximo 5 MB.</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-guardar-plantilla">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-reemplazar-plantilla" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Reemplazar imagen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">Plantilla: <strong id="reemplazar-plantilla-nombre">—</strong></p>
+          <input type="hidden" id="reemplazar-plantilla-fila">
+          <label for="reemplazar-plantilla-imagen" class="form-label small fw-medium">Nueva imagen</label>
+          <input type="file" class="form-control" id="reemplazar-plantilla-imagen" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+          <div class="form-text">JPG, JPEG o PNG. Máximo 5 MB.</div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-confirmar-reemplazar">Reemplazar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-eliminar-plantilla" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Eliminar plantilla</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">¿Está seguro de eliminar la plantilla:</p>
+          <p class="fw-semibold text-danger mb-0" id="eliminar-plantilla-nombre">—</p>
+          <input type="hidden" id="eliminar-plantilla-fila">
+          <p class="text-muted small mt-2 mb-0">Se eliminará la imagen de Drive y el registro en el sistema.</p>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-eliminar-plantilla">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-nuevo-mensaje" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Nueva plantilla de mensaje</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="nuevo-mensaje-empresa" class="form-label small fw-medium">Empresa</label>
+            <select class="form-select" id="nuevo-mensaje-empresa">
+              <option value="CONTRATE">CONTRATE</option>
+              <option value="BPO CONTRATE">BPO CONTRATE</option>
+              <option value="WORK AND TALENT">WORK AND TALENT</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="nuevo-mensaje-nombre" class="form-label small fw-medium">Nombre del mensaje</label>
+            <input type="text" class="form-control" id="nuevo-mensaje-nombre" maxlength="80"
+              placeholder="Ej: Saludo corporativo 01">
+          </div>
+          <div class="mb-0">
+            <label for="nuevo-mensaje-contenido" class="form-label small fw-medium">Contenido del mensaje</label>
+            <textarea class="form-control" id="nuevo-mensaje-contenido" rows="6" maxlength="1000"
+              placeholder="Escriba el mensaje institucional de cumpleaños..."></textarea>
+            <div class="form-text">Máximo 1000 caracteres. <span id="contador-nuevo-mensaje">0</span>/1000</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-guardar-mensaje">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-editar-mensaje" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Editar mensaje</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editar-mensaje-fila">
+          <div class="mb-3">
+            <label for="editar-mensaje-nombre" class="form-label small fw-medium">Nombre del mensaje</label>
+            <input type="text" class="form-control" id="editar-mensaje-nombre" maxlength="80">
+          </div>
+          <div class="mb-0">
+            <label for="editar-mensaje-contenido" class="form-label small fw-medium">Contenido del mensaje</label>
+            <textarea class="form-control" id="editar-mensaje-contenido" rows="6" maxlength="1000"></textarea>
+            <div class="form-text">Máximo 1000 caracteres. <span id="contador-editar-mensaje">0</span>/1000</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-confirmar-editar-mensaje">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-eliminar-mensaje" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Eliminar mensaje</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">¿Está seguro de eliminar el mensaje:</p>
+          <p class="fw-semibold text-danger mb-0" id="eliminar-mensaje-nombre">—</p>
+          <input type="hidden" id="eliminar-mensaje-fila">
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-eliminar-mensaje">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-mensaje-jefe" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Mensaje del jefe</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">
+            Colaborador: <strong id="mensaje-jefe-nombre">—</strong>
+          </p>
+          <input type="hidden" id="mensaje-jefe-id">
+          <label for="mensaje-jefe-contenido" class="form-label small fw-medium">Mensaje personalizado</label>
+          <textarea class="form-control" id="mensaje-jefe-contenido" rows="6" maxlength="2000"
+            placeholder="Escriba o pegue el mensaje del jefe para incluir en la tarjeta..."></textarea>
+          <div class="form-text">Se guarda temporalmente por 7 días.</div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-guardar-mensaje-jefe">Guardar mensaje</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-vista-previa-felicitacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Vista previa de felicitación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="felicitacion-id-colaborador">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <p class="small mb-1"><span class="text-muted">Nombre:</span> <strong id="felicitacion-nombre">—</strong></p>
+              <p class="small mb-1"><span class="text-muted">Correo:</span> <span id="felicitacion-correo">—</span></p>
+            </div>
+            <div class="col-md-6">
+              <p class="small mb-1"><span class="text-muted">Empresa:</span> <span id="felicitacion-empresa">—</span></p>
+              <p class="small mb-0" id="felicitacion-bloque-cargo">
+                <span class="text-muted">Cargo:</span> <span id="felicitacion-cargo">—</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="felicitacion-seccion mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <h6 class="mb-0">Vista previa de tarjeta</h6>
+              <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-cambiar-plantilla-felicitacion">
+                <i class="bi bi-shuffle me-1"></i> Cambiar plantilla
+              </button>
+            </div>
+            <p class="small text-muted mb-2">
+              Plantilla: <span id="felicitacion-nombre-plantilla">—</span>.
+              Solo se imprime el nombre debajo de &ldquo;QUERIDO(A)&rdquo;.
+            </p>
+            <div class="felicitacion-preview-tarjeta-wrap">
+              <canvas id="felicitacion-preview-canvas" aria-label="Vista previa de tarjeta"></canvas>
+            </div>
+            <input type="hidden" id="felicitacion-plantilla-fileid">
+          </div>
+
+          <div class="felicitacion-seccion">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <h6 class="mb-0">Mensaje institucional <span class="text-muted fw-normal small">(correo)</span></h6>
+              <button type="button" class="btn btn-outline-contrate btn-sm" id="btn-cambiar-mensaje-felicitacion">
+                <i class="bi bi-shuffle me-1"></i> Cambiar mensaje
+              </button>
+            </div>
+            <p class="small text-muted mb-2" id="felicitacion-nombre-mensaje">—</p>
+            <textarea class="form-control" id="felicitacion-mensaje-institucional" rows="3" maxlength="1000"></textarea>
+          </div>
+
+          <div class="felicitacion-seccion mb-0" id="felicitacion-bloque-jefe">
+            <h6>Mensaje del jefe <span class="text-muted fw-normal small">(correo)</span></h6>
+            <textarea class="form-control" id="felicitacion-mensaje-jefe" rows="3" maxlength="2000"
+              placeholder="Sin mensaje del jefe. Puede escribir uno aquí..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-generar-tarjeta-felicitacion">
+            <i class="bi bi-image me-1"></i> Generar tarjeta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-resultado-felicitacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Tarjeta generada</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body text-center">
+          <p class="small text-muted mb-3">La tarjeta incluye únicamente la plantilla y el nombre del colaborador.</p>
+          <img src="" alt="Tarjeta de cumpleaños generada" class="felicitacion-resultado-img mb-3" id="felicitacion-resultado-img">
+          <div id="felicitacion-borrador-error" class="alert alert-danger small text-start d-none mb-0"></div>
+        </div>
+        <div class="modal-footer border-0 justify-content-center flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-contrate" id="btn-descargar-tarjeta-felicitacion">
+            <i class="bi bi-download me-1"></i> Descargar
+          </button>
+          <button type="button" class="btn btn-outline-secondary" id="btn-regenerar-tarjeta-felicitacion">
+            <i class="bi bi-arrow-clockwise me-1"></i> Regenerar
+          </button>
+          <button type="button" class="btn btn-contrate" id="btn-crear-borrador-outlook">
+            <i class="bi bi-envelope-check me-1"></i> Crear borrador Outlook
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-confirmar-borrador-outlook" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Confirmar acción</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">
+            Se creará un borrador en Outlook para revisión antes del envío. ¿Deseas continuar?
+          </p>
+          <p class="text-muted small mb-0">
+            Destinatario: <strong id="confirmar-borrador-correo">—</strong>.
+            No se enviará el correo automáticamente.
+          </p>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-contrate" id="btn-confirmar-crear-borrador">
+            Sí, crear borrador
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-exito-borrador-outlook" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Borrador creado</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body text-center py-4">
+          <div class="panel-jefe-icon mb-3" style="background:#d3f9d8;color:#2b8a3e;">
+            <i class="bi bi-envelope-check"></i>
+          </div>
+          <p class="fw-semibold mb-1">
+            Tus felicitaciones fueron preparadas correctamente y el borrador ya se encuentra disponible en Outlook.
+          </p>
+          <p class="text-muted small mb-0" id="exito-borrador-detalle">Revise su bandeja de borradores en Outlook Online.</p>
+        </div>
+        <div class="modal-footer border-0 justify-content-center">
+          <button type="button" class="btn btn-contrate" data-bs-dismiss="modal">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="canvas-felicitacion" class="d-none" aria-hidden="true"></canvas>
+
+  <div class="modal fade" id="modal-eliminar-base" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">¿Está seguro de eliminar completamente la base cargada para:</p>
+          <p class="fw-semibold text-danger mb-0" id="modal-empresa-eliminar">—</p>
+          <p class="text-muted small mt-2 mb-0">Se eliminarán todos los registros STAFF y MISIÓN asociados a esta empresa.</p>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-eliminar">Eliminar base</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal retiro Misión -->
+  <div class="modal fade" id="modal-retiro-mision" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Confirmar retiro</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">¿Marcar como retirado a <strong id="modal-retiro-mision-nombre">—</strong>?</p>
+          <p class="text-muted small mb-0">Se excluirá de futuros envíos automáticos.</p>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-retiro-mision">Confirmar retiro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal borrar base Misión -->
+  <div class="modal fade" id="modal-borrar-base-mision" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title page-title">Borrar base de datos</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Esta acción eliminará <strong>todos</strong> los registros cargados de misión y el historial de envíos. ¿Desea continuar?</p>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirmar-borrar-base-mision">Eliminar todo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container" style="z-index: 1100;"></div>
+
+  <!-- Loader -->
+  <div id="loader-overlay" role="status" aria-live="polite" aria-label="Cargando">
+    <div class="text-center">
+      <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-3 text-muted fw-medium">Cargando...</p>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+  <!-- JAVASCRIPT -->
+  <script>
+  (function () {
+    'use strict';
+
+    var vistaActual = 'dashboard';
+    var configSistema = null;
+    var cargaEventosListos = false;
+    var modalEliminarBase = null;
+    var sincronizandoHistorial = false;
+    var plantillasEventosListos = false;
+    var modalNuevaPlantilla = null;
+    var modalReemplazarPlantilla = null;
+    var modalEliminarPlantilla = null;
+    var mensajesEventosListos = false;
+    var modalNuevoMensaje = null;
+    var modalEditarMensaje = null;
+    var modalEliminarMensaje = null;
+    var mensajesCache = [];
+    var staffEventosListos = false;
+    var modalMensajeJefe = null;
+    var cumpleanerosStaffCache = [];
+    var staffPaginaActual = 1;
+    var staffPorPagina = 10;
+    var staffBusquedaTimer = null;
+    var modalVistaPreviaFelicitacion = null;
+    var modalResultadoFelicitacion = null;
+    var felicitacionState = {
+      modulo: 'staff',
+      idColaborador: '',
+      nombre: '',
+      empresa: '',
+      correo: '',
+      cargo: '',
+      sinCorreo: false,
+      plantilla: null,
+      mensajeInstitucional: '',
+      mensajeJefe: '',
+      pngDataUrl: '',
+      pngBase64: '',
+      pngBase64Correo: '',
+      nombreArchivo: '',
+      nombreArchivoCorreo: ''
+    };
+    /** Ancho máximo de la tarjeta embebida en correo (Outlook trunca Data URI grandes) */
+    var ANCHO_MAX_TARJETA_CORREO = 600;
+    var CALIDAD_JPEG_CORREO = 0.88;
+    var modalConfirmarBorradorOutlook = null;
+    var modalExitoBorradorOutlook = null;
+    var felicitacionEventosListos = false;
+    var misionEventosListos = false;
+    var misionPaginaActual = 1;
+    var misionPorPagina = 10;
+    var misionBusquedaTimer = null;
+    var misionRetiroId = '';
+    var misionCumpleanerosCache = [];
+    var misionProcesandoBorradoresMasivos = false;
+    var modalRetiroMision = null;
+    var modalBorrarBaseMision = null;
+
+  /**
+   * Inicializa el sistema: configuración, eventos y vista por defecto.
+   */
+  function iniciarSistema() {
+    mostrarLoader();
+    configurarEventos();
+
+    google.script.run
+      .withSuccessHandler(function (config) {
+        configSistema = config;
+        if (config.powerAutomateStaffUrl) {
+          var inputPa = document.getElementById('config-powerautomate-url');
+          if (inputPa) {
+            inputPa.value = config.powerAutomateStaffUrl;
+          }
+        }
+        if (config.outlookRemitente) {
+          var inputOutlook = document.getElementById('config-outlook-remitente');
+          if (inputOutlook) {
+            inputOutlook.value = config.outlookRemitente;
+          }
+        }
+        cargarDashboard();
+      })
+      .withFailureHandler(function (error) {
+        ocultarLoader();
+        mostrarError('No se pudo cargar la configuración inicial.', error);
+      })
+      .getConfiguracionInicial();
+  }
+
+  /**
+   * Carga los KPI del dashboard desde el servidor.
+   */
+  function cargarDashboard() {
+    mostrarLoader();
+
+    google.script.run
+      .withSuccessHandler(function (data) {
+        document.getElementById('kpi-staff').textContent = data.cumpleanosStaffHoy;
+        document.getElementById('kpi-mision').textContent = data.cumpleanosMisionHoy;
+        document.getElementById('kpi-borradores').textContent = data.borradoresPendientes;
+        document.getElementById('kpi-correos').textContent = data.correosEnviadosHoy;
+        document.getElementById('kpi-errores').textContent = data.errores;
+        document.getElementById('dashboard-actualizado').textContent =
+          'Actualizado: ' + data.actualizado;
+        ocultarLoader();
+      })
+      .withFailureHandler(function (error) {
+        ocultarLoader();
+        mostrarError('No se pudieron cargar los datos del dashboard.', error);
+      })
+      .getDashboardData();
+  }
+
+  /**
+   * Muestra la vista solicitada y actualiza el menú lateral.
+   * @param {string} vista
+   */
+  function mostrarVista(vista) {
+    vistaActual = vista;
+
+    var vistas = [
+      'dashboard', 'staff', 'mision', 'plantillas',
+      'mensajes', 'historial', 'configuracion'
+    ];
+
+    vistas.forEach(function (nombre) {
+      var elemento = document.getElementById('vista-' + nombre);
+      if (elemento) {
+        elemento.classList.toggle('d-none', nombre !== vista);
+      }
+    });
+
+    document.querySelectorAll('#sidebar .nav-link').forEach(function (link) {
+      link.classList.toggle('active', link.getAttribute('data-vista') === vista);
+    });
+
+    if (vista === 'dashboard') {
+      cargarDashboard();
+    } else if (vista === 'configuracion') {
+      cargarConfiguracion();
+    } else if (vista === 'plantillas') {
+      cargarPlantillas();
+    } else if (vista === 'mensajes') {
+      cargarMensajes();
+    } else if (vista === 'staff') {
+      cargarStaff();
+    } else if (vista === 'mision') {
+      cargarMision();
+    } else {
+      renderizarPlaceholder(vista);
+    }
+
+    cerrarSidebarEnMovil();
+  }
+
+  /**
+   * Inicializa y carga la vista Plantillas.
+   */
+  function cargarPlantillas() {
+    if (!plantillasEventosListos) {
+      document.getElementById('btn-nueva-plantilla')
+        .addEventListener('click', abrirModalNuevaPlantilla);
+      document.getElementById('btn-guardar-plantilla')
+        .addEventListener('click', guardarNuevaPlantilla);
+      document.getElementById('btn-confirmar-reemplazar')
+        .addEventListener('click', confirmarReemplazarPlantilla);
+      document.getElementById('btn-confirmar-eliminar-plantilla')
+        .addEventListener('click', confirmarEliminarPlantilla);
+      document.getElementById('filtro-empresa-plantillas')
+        .addEventListener('change', listarPlantillas);
+
+      modalNuevaPlantilla = new bootstrap.Modal(document.getElementById('modal-nueva-plantilla'));
+      modalReemplazarPlantilla = new bootstrap.Modal(document.getElementById('modal-reemplazar-plantilla'));
+      modalEliminarPlantilla = new bootstrap.Modal(document.getElementById('modal-eliminar-plantilla'));
+
+      document.getElementById('galeria-plantillas').addEventListener('click', manejarAccionPlantilla);
+      plantillasEventosListos = true;
+    }
+    listarPlantillas();
+  }
+
+  function abrirModalNuevaPlantilla() {
+    document.getElementById('nueva-plantilla-nombre').value = '';
+    document.getElementById('nueva-plantilla-imagen').value = '';
+    var filtro = document.getElementById('filtro-empresa-plantillas').value;
+    if (filtro) {
+      document.getElementById('nueva-plantilla-empresa').value = filtro;
+    }
+    modalNuevaPlantilla.show();
+  }
+
+  function validarImagenCliente(archivo) {
+    if (!archivo) {
+      return 'Seleccione una imagen.';
+    }
+    var ext = archivo.name.split('.').pop().toLowerCase();
+    if (['jpg', 'jpeg', 'png'].indexOf(ext) === -1) {
+      return 'Solo JPG, JPEG o PNG.';
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+      return 'La imagen supera 5 MB.';
+    }
+    return null;
+  }
+
+  function guardarNuevaPlantilla() {
+    var empresa = document.getElementById('nueva-plantilla-empresa').value;
+    var nombre = document.getElementById('nueva-plantilla-nombre').value.trim();
+    var archivo = document.getElementById('nueva-plantilla-imagen').files[0];
+
+    limpiarAlertaPlantillas();
+    if (!nombre) {
+      mostrarAlertaPlantillas('warning', 'Ingrese el nombre de la plantilla.');
+      return;
+    }
+    var errorImg = validarImagenCliente(archivo);
+    if (errorImg) {
+      mostrarAlertaPlantillas('warning', errorImg);
+      return;
+    }
+
+    mostrarLoader();
+    leerArchivoBase64(
+      archivo,
+      function (base64) {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            ocultarLoader();
+            if (res && res.exito) {
+              modalNuevaPlantilla.hide();
+              mostrarAlertaPlantillas('success', res.mensaje);
+              listarPlantillas();
+            } else {
+              mostrarAlertaPlantillas('danger', (res && res.mensaje) || 'No se pudo guardar.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            ocultarLoader();
+            mostrarAlertaPlantillas('danger', err.message || err);
+          })
+          .guardarPlantilla(empresa, nombre, base64, archivo.name);
+      },
+      function (err) {
+        ocultarLoader();
+        mostrarAlertaPlantillas('danger', err);
+      }
+    );
+  }
+
+  function listarPlantillas() {
+    var empresa = document.getElementById('filtro-empresa-plantillas').value;
+    var galeria = document.getElementById('galeria-plantillas');
+    galeria.innerHTML = '<div class="text-center text-muted py-5 w-100">Cargando plantillas...</div>';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          galeria.innerHTML = '<div class="text-center text-danger py-5 w-100">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar plantillas') + '</div>';
+          return;
+        }
+
+        var plantillas = res.plantillas || [];
+        var activas = plantillas.filter(function (p) { return p.activa; }).length;
+        document.getElementById('resumen-plantillas').textContent =
+          plantillas.length + ' plantilla(s) · ' + activas + ' activa(s) · máximo ' +
+          (res.maxActivas || 5) + ' activas por empresa';
+
+        if (plantillas.length === 0) {
+          galeria.innerHTML = '<div class="text-center text-muted py-5 w-100">No hay plantillas registradas</div>';
+          return;
+        }
+
+        var html = '';
+        plantillas.forEach(function (p) {
+          var preview = p.urlVistaPrevia
+            ? '<img src="' + escaparHtml(p.urlVistaPrevia) + '" class="plantilla-preview" alt="Vista previa">'
+            : '<div class="plantilla-preview-placeholder"><i class="bi bi-image"></i></div>';
+          var badge = p.activa
+            ? '<span class="badge badge-activa">Activa</span>'
+            : '<span class="badge badge-inactiva">Inactiva</span>';
+
+          html += '<div class="card-plantilla">' +
+            preview +
+            '<div class="p-3">' +
+              '<div class="d-flex justify-content-between align-items-start gap-2 mb-2">' +
+                '<h6 class="fw-semibold mb-0 text-truncate" title="' + escaparHtml(p.nombrePlantilla) + '">' +
+                  escaparHtml(p.nombrePlantilla) + '</h6>' + badge +
+              '</div>' +
+              '<p class="small text-muted mb-1">' + escaparHtml(p.empresa) + '</p>' +
+              '<p class="small text-muted mb-3">Actualizado: ' + escaparHtml(p.fechaActualizacion) + '</p>' +
+              '<div class="d-flex flex-wrap gap-1">' +
+                '<button type="button" class="btn btn-outline-contrate btn-sm" data-accion="reemplazar" data-fila="' +
+                  p.fila + '" data-nombre="' + escaparHtml(p.nombrePlantilla) + '">Reemplazar</button>';
+          if (p.activa) {
+            html += '<button type="button" class="btn btn-outline-secondary btn-sm" data-accion="desactivar" data-fila="' +
+              p.fila + '">Desactivar</button>';
+          } else {
+            html += '<button type="button" class="btn btn-outline-success btn-sm" data-accion="activar" data-fila="' +
+              p.fila + '">Activar</button>';
+          }
+          html += '<button type="button" class="btn btn-outline-danger btn-sm" data-accion="eliminar" data-fila="' +
+            p.fila + '" data-nombre="' + escaparHtml(p.nombrePlantilla) + '">Eliminar</button>' +
+              '</div></div></div>';
+        });
+        galeria.innerHTML = html;
+      })
+      .withFailureHandler(function (err) {
+        galeria.innerHTML = '<div class="text-center text-danger py-5 w-100">Error: ' +
+          escaparHtml(err.message || err) + '</div>';
+      })
+      .obtenerPlantillas(empresa || '');
+  }
+
+  function manejarAccionPlantilla(e) {
+    var btn = e.target.closest('[data-accion]');
+    if (!btn) return;
+
+    var accion = btn.getAttribute('data-accion');
+    var fila = Number(btn.getAttribute('data-fila'));
+    var nombre = btn.getAttribute('data-nombre') || '';
+
+    if (accion === 'reemplazar') {
+      document.getElementById('reemplazar-plantilla-fila').value = fila;
+      document.getElementById('reemplazar-plantilla-nombre').textContent = nombre;
+      document.getElementById('reemplazar-plantilla-imagen').value = '';
+      modalReemplazarPlantilla.show();
+      return;
+    }
+
+    if (accion === 'eliminar') {
+      document.getElementById('eliminar-plantilla-fila').value = fila;
+      document.getElementById('eliminar-plantilla-nombre').textContent = nombre;
+      modalEliminarPlantilla.show();
+      return;
+    }
+
+    if (accion === 'activar' || accion === 'desactivar') {
+      mostrarLoader();
+      var onExitoEstado = function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarAlertaPlantillas('success', res.mensaje);
+          listarPlantillas();
+        } else {
+          mostrarAlertaPlantillas('danger', (res && res.mensaje) || 'No se pudo actualizar.');
+        }
+      };
+      var onErrorEstado = function (err) {
+        ocultarLoader();
+        mostrarAlertaPlantillas('danger', err.message || err);
+      };
+      if (accion === 'activar') {
+        google.script.run
+          .withSuccessHandler(onExitoEstado)
+          .withFailureHandler(onErrorEstado)
+          .activarPlantilla(fila);
+      } else {
+        google.script.run
+          .withSuccessHandler(onExitoEstado)
+          .withFailureHandler(onErrorEstado)
+          .desactivarPlantilla(fila);
+      }
+    }
+  }
+
+  function confirmarReemplazarPlantilla() {
+    var fila = Number(document.getElementById('reemplazar-plantilla-fila').value);
+    var archivo = document.getElementById('reemplazar-plantilla-imagen').files[0];
+    var errorImg = validarImagenCliente(archivo);
+    if (errorImg) {
+      mostrarAlertaPlantillas('warning', errorImg);
+      return;
+    }
+
+    mostrarLoader();
+    leerArchivoBase64(
+      archivo,
+      function (base64) {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            ocultarLoader();
+            if (res && res.exito) {
+              modalReemplazarPlantilla.hide();
+              mostrarAlertaPlantillas('success', res.mensaje);
+              listarPlantillas();
+            } else {
+              mostrarAlertaPlantillas('danger', (res && res.mensaje) || 'No se pudo reemplazar.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            ocultarLoader();
+            mostrarAlertaPlantillas('danger', err.message || err);
+          })
+          .reemplazarPlantilla(fila, base64, archivo.name);
+      },
+      function (err) {
+        ocultarLoader();
+        mostrarAlertaPlantillas('danger', err);
+      }
+    );
+  }
+
+  function confirmarEliminarPlantilla() {
+    var fila = Number(document.getElementById('eliminar-plantilla-fila').value);
+    modalEliminarPlantilla.hide();
+    mostrarLoader();
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarAlertaPlantillas('success', res.mensaje);
+          listarPlantillas();
+        } else {
+          mostrarAlertaPlantillas('danger', (res && res.mensaje) || 'No se pudo eliminar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaPlantillas('danger', err.message || err);
+      })
+      .eliminarPlantilla(fila);
+  }
+
+  function mostrarAlertaPlantillas(tipo, mensaje) {
+    document.getElementById('plantillas-alerta').innerHTML =
+      '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+        mensaje +
+        '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>' +
+      '</div>';
+  }
+
+  function limpiarAlertaPlantillas() {
+    document.getElementById('plantillas-alerta').innerHTML = '';
+  }
+
+  function truncarTexto(texto, max) {
+    var str = String(texto || '');
+    if (str.length <= max) return str;
+    return str.substring(0, max) + '...';
+  }
+
+  function actualizarContadorMensaje(textareaId, contadorId) {
+    var el = document.getElementById(textareaId);
+    var cont = document.getElementById(contadorId);
+    if (el && cont) {
+      cont.textContent = el.value.length;
+    }
+  }
+
+  /**
+   * Inicializa y carga la vista Mensajes.
+   */
+  function cargarMensajes() {
+    if (!mensajesEventosListos) {
+      document.getElementById('btn-nuevo-mensaje').addEventListener('click', abrirModalNuevoMensaje);
+      document.getElementById('btn-guardar-mensaje').addEventListener('click', guardarNuevoMensaje);
+      document.getElementById('btn-confirmar-editar-mensaje').addEventListener('click', confirmarEditarMensaje);
+      document.getElementById('btn-confirmar-eliminar-mensaje').addEventListener('click', confirmarEliminarMensaje);
+      document.getElementById('filtro-empresa-mensajes').addEventListener('change', listarMensajes);
+      document.getElementById('nuevo-mensaje-contenido').addEventListener('input', function () {
+        actualizarContadorMensaje('nuevo-mensaje-contenido', 'contador-nuevo-mensaje');
+      });
+      document.getElementById('editar-mensaje-contenido').addEventListener('input', function () {
+        actualizarContadorMensaje('editar-mensaje-contenido', 'contador-editar-mensaje');
+      });
+      document.getElementById('galeria-mensajes').addEventListener('click', manejarAccionMensaje);
+
+      modalNuevoMensaje = new bootstrap.Modal(document.getElementById('modal-nuevo-mensaje'));
+      modalEditarMensaje = new bootstrap.Modal(document.getElementById('modal-editar-mensaje'));
+      modalEliminarMensaje = new bootstrap.Modal(document.getElementById('modal-eliminar-mensaje'));
+      mensajesEventosListos = true;
+    }
+    listarMensajes();
+  }
+
+  function abrirModalNuevoMensaje() {
+    document.getElementById('nuevo-mensaje-nombre').value = '';
+    document.getElementById('nuevo-mensaje-contenido').value = '';
+    actualizarContadorMensaje('nuevo-mensaje-contenido', 'contador-nuevo-mensaje');
+    var filtro = document.getElementById('filtro-empresa-mensajes').value;
+    if (filtro) {
+      document.getElementById('nuevo-mensaje-empresa').value = filtro;
+    }
+    modalNuevoMensaje.show();
+  }
+
+  function guardarNuevoMensaje() {
+    var empresa = document.getElementById('nuevo-mensaje-empresa').value;
+    var nombre = document.getElementById('nuevo-mensaje-nombre').value.trim();
+    var contenido = document.getElementById('nuevo-mensaje-contenido').value.trim();
+
+    limpiarAlertaMensajes();
+    if (!nombre) {
+      mostrarAlertaMensajes('warning', 'Ingrese el nombre del mensaje.');
+      return;
+    }
+    if (!contenido) {
+      mostrarAlertaMensajes('warning', 'Ingrese el contenido del mensaje.');
+      return;
+    }
+    if (contenido.length > 1000) {
+      mostrarAlertaMensajes('warning', 'El mensaje supera 1000 caracteres.');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          modalNuevoMensaje.hide();
+          mostrarAlertaMensajes('success', res.mensaje);
+          listarMensajes();
+        } else {
+          mostrarAlertaMensajes('danger', (res && res.mensaje) || 'No se pudo guardar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaMensajes('danger', err.message || err);
+      })
+      .guardarMensaje(empresa, nombre, contenido);
+  }
+
+  function listarMensajes() {
+    var empresa = document.getElementById('filtro-empresa-mensajes').value;
+    var galeria = document.getElementById('galeria-mensajes');
+    galeria.innerHTML = '<div class="text-center text-muted py-5 w-100">Cargando mensajes...</div>';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          galeria.innerHTML = '<div class="text-center text-danger py-5 w-100">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar mensajes') + '</div>';
+          return;
+        }
+
+        var mensajes = res.mensajes || [];
+        mensajesCache = mensajes;
+        var activos = mensajes.filter(function (m) { return m.activo; }).length;
+        document.getElementById('resumen-mensajes').textContent =
+          mensajes.length + ' mensaje(s) · ' + activos + ' activo(s) · máximo ' +
+          (res.maxActivos || 5) + ' activos por empresa';
+
+        if (mensajes.length === 0) {
+          galeria.innerHTML = '<div class="text-center text-muted py-5 w-100">No hay mensajes registrados</div>';
+          return;
+        }
+
+        var html = '';
+        mensajes.forEach(function (m) {
+          var badge = m.activo
+            ? '<span class="badge badge-activa">Activo</span>'
+            : '<span class="badge badge-inactiva">Inactivo</span>';
+
+          html += '<div class="card-mensaje">' +
+            '<div class="p-3 pb-2">' +
+              '<div class="d-flex justify-content-between align-items-start gap-2 mb-1">' +
+                '<h6 class="fw-semibold mb-0 text-truncate" title="' + escaparHtml(m.nombreMensaje) + '">' +
+                  escaparHtml(m.nombreMensaje) + '</h6>' + badge +
+              '</div>' +
+              '<p class="small text-muted mb-1">' + escaparHtml(m.empresa) + '</p>' +
+              '<p class="small text-muted mb-0">Actualizado: ' + escaparHtml(m.fechaActualizacion) + '</p>' +
+            '</div>' +
+            '<div class="mensaje-preview">' + escaparHtml(truncarTexto(m.mensaje, 150)) + '</div>' +
+            '<div class="p-3 pt-2 d-flex flex-wrap gap-1">' +
+              '<button type="button" class="btn btn-outline-contrate btn-sm" data-accion="editar" data-fila="' +
+                m.fila + '">Editar</button>';
+
+          if (m.activo) {
+            html += '<button type="button" class="btn btn-outline-secondary btn-sm" data-accion="desactivar" data-fila="' +
+              m.fila + '">Desactivar</button>';
+          } else {
+            html += '<button type="button" class="btn btn-outline-success btn-sm" data-accion="activar" data-fila="' +
+              m.fila + '">Activar</button>';
+          }
+
+          html += '<button type="button" class="btn btn-outline-danger btn-sm" data-accion="eliminar" data-fila="' +
+            m.fila + '" data-nombre="' + escaparHtml(m.nombreMensaje) + '">Eliminar</button>' +
+            '</div></div>';
+        });
+        galeria.innerHTML = html;
+      })
+      .withFailureHandler(function (err) {
+        galeria.innerHTML = '<div class="text-center text-danger py-5 w-100">Error: ' +
+          escaparHtml(err.message || err) + '</div>';
+      })
+      .obtenerMensajes(empresa || '');
+  }
+
+  function manejarAccionMensaje(e) {
+    var btn = e.target.closest('[data-accion]');
+    if (!btn) return;
+
+    var accion = btn.getAttribute('data-accion');
+    var fila = Number(btn.getAttribute('data-fila'));
+
+    if (accion === 'editar') {
+      var registro = null;
+      for (var i = 0; i < mensajesCache.length; i++) {
+        if (mensajesCache[i].fila === fila) {
+          registro = mensajesCache[i];
+          break;
+        }
+      }
+      if (!registro) {
+        mostrarAlertaMensajes('danger', 'No se encontró el mensaje seleccionado.');
+        return;
+      }
+      document.getElementById('editar-mensaje-fila').value = fila;
+      document.getElementById('editar-mensaje-nombre').value = registro.nombreMensaje || '';
+      document.getElementById('editar-mensaje-contenido').value = registro.mensaje || '';
+      actualizarContadorMensaje('editar-mensaje-contenido', 'contador-editar-mensaje');
+      modalEditarMensaje.show();
+      return;
+    }
+
+    if (accion === 'eliminar') {
+      document.getElementById('eliminar-mensaje-fila').value = fila;
+      document.getElementById('eliminar-mensaje-nombre').textContent = btn.getAttribute('data-nombre') || '';
+      modalEliminarMensaje.show();
+      return;
+    }
+
+    if (accion === 'activar' || accion === 'desactivar') {
+      mostrarLoader();
+      var onExito = function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarAlertaMensajes('success', res.mensaje);
+          listarMensajes();
+        } else {
+          mostrarAlertaMensajes('danger', (res && res.mensaje) || 'No se pudo actualizar.');
+        }
+      };
+      var onError = function (err) {
+        ocultarLoader();
+        mostrarAlertaMensajes('danger', err.message || err);
+      };
+      if (accion === 'activar') {
+        google.script.run.withSuccessHandler(onExito).withFailureHandler(onError).activarMensaje(fila);
+      } else {
+        google.script.run.withSuccessHandler(onExito).withFailureHandler(onError).desactivarMensaje(fila);
+      }
+    }
+  }
+
+  function confirmarEditarMensaje() {
+    var fila = Number(document.getElementById('editar-mensaje-fila').value);
+    var nombre = document.getElementById('editar-mensaje-nombre').value.trim();
+    var contenido = document.getElementById('editar-mensaje-contenido').value.trim();
+
+    limpiarAlertaMensajes();
+    if (!nombre || !contenido) {
+      mostrarAlertaMensajes('warning', 'Nombre y contenido son obligatorios.');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          modalEditarMensaje.hide();
+          mostrarAlertaMensajes('success', res.mensaje);
+          listarMensajes();
+        } else {
+          mostrarAlertaMensajes('danger', (res && res.mensaje) || 'No se pudo editar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaMensajes('danger', err.message || err);
+      })
+      .editarMensaje(fila, nombre, contenido);
+  }
+
+  function confirmarEliminarMensaje() {
+    var fila = Number(document.getElementById('eliminar-mensaje-fila').value);
+    modalEliminarMensaje.hide();
+    mostrarLoader();
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarAlertaMensajes('success', res.mensaje);
+          listarMensajes();
+        } else {
+          mostrarAlertaMensajes('danger', (res && res.mensaje) || 'No se pudo eliminar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaMensajes('danger', err.message || err);
+      })
+      .eliminarMensaje(fila);
+  }
+
+  function mostrarAlertaMensajes(tipo, mensaje) {
+    document.getElementById('mensajes-alerta').innerHTML =
+      '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+        mensaje +
+        '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>' +
+      '</div>';
+  }
+
+  function limpiarAlertaMensajes() {
+    document.getElementById('mensajes-alerta').innerHTML = '';
+  }
+
+  /**
+   * Inicializa la vista Configuración / Carga RH.
+   */
+  function cargarConfiguracion() {
+    if (!cargaEventosListos) {
+      document.getElementById('btn-procesar-archivo')
+        .addEventListener('click', procesarArchivoCarga);
+      document.getElementById('btn-eliminar-base')
+        .addEventListener('click', abrirModalEliminarBase);
+      document.getElementById('btn-confirmar-eliminar')
+        .addEventListener('click', confirmarEliminarBase);
+      var btnCopiarWebapp = document.getElementById('btn-copiar-webapp-url');
+      if (btnCopiarWebapp) {
+        btnCopiarWebapp.addEventListener('click', copiarUrlWebApp);
+      }
+      var btnGuardarWebapp = document.getElementById('btn-guardar-webapp-url');
+      if (btnGuardarWebapp) {
+        btnGuardarWebapp.addEventListener('click', guardarUrlWebAppConfig);
+      }
+      var btnVerificarDespliegue = document.getElementById('btn-verificar-despliegue');
+      if (btnVerificarDespliegue) {
+        btnVerificarDespliegue.addEventListener('click', verificarDespliegueConfig);
+      }
+      var btnCopiarPa = document.getElementById('btn-copiar-powerautomate-url');
+      if (btnCopiarPa) {
+        btnCopiarPa.addEventListener('click', copiarUrlPowerAutomate);
+      }
+      var btnGuardarPa = document.getElementById('btn-guardar-powerautomate-url');
+      if (btnGuardarPa) {
+        btnGuardarPa.addEventListener('click', guardarUrlPowerAutomateConfig);
+      }
+      var btnRestablecerPa = document.getElementById('btn-restablecer-powerautomate-url');
+      if (btnRestablecerPa) {
+        btnRestablecerPa.addEventListener('click', restablecerUrlPowerAutomateConfig);
+      }
+      var btnAutorizarExt = document.getElementById('btn-autorizar-conexion-externa');
+      if (btnAutorizarExt) {
+        btnAutorizarExt.addEventListener('click', autorizarConexionExternaConfig);
+      }
+      var btnGuardarOutlook = document.getElementById('btn-guardar-outlook-remitente');
+      if (btnGuardarOutlook) {
+        btnGuardarOutlook.addEventListener('click', guardarOutlookRemitenteConfig);
+      }
+      modalEliminarBase = new bootstrap.Modal(document.getElementById('modal-eliminar-base'));
+      cargaEventosListos = true;
+    }
+    cargarHistorialCargas();
+    if (document.getElementById('config-webapp-url')) {
+      actualizarPanelDespliegue(configSistema);
+      verificarDespliegueConfig();
+    }
+    if (document.getElementById('config-powerautomate-url')) {
+      cargarUrlPowerAutomateConfig();
+    }
+    if (document.getElementById('config-outlook-remitente')) {
+      cargarOutlookRemitenteConfig();
+    }
+  }
+
+  function cargarUrlPowerAutomateConfig() {
+    var input = document.getElementById('config-powerautomate-url');
+    if (!input) {
+      return;
+    }
+    if (configSistema && configSistema.powerAutomateStaffUrl) {
+      input.value = configSistema.powerAutomateStaffUrl;
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.exito && res.datos && input) {
+          input.value = res.datos;
+        }
+      })
+      .withFailureHandler(function () {})
+      .obtenerUrlPowerAutomateStaff();
+  }
+
+  function mostrarEstadoPowerAutomate(tipo, mensaje) {
+    var contenedor = document.getElementById('config-powerautomate-estado');
+    if (!contenedor) {
+      return;
+    }
+    contenedor.innerHTML =
+      '<div class="alert alert-' + tipo + ' small mb-0 py-2">' + escaparHtml(mensaje) + '</div>';
+  }
+
+  function mostrarEstadoOutlookRemitente(tipo, mensaje) {
+    var contenedor = document.getElementById('config-outlook-remitente-estado');
+    if (!contenedor) {
+      return;
+    }
+    contenedor.innerHTML =
+      '<div class="alert alert-' + tipo + ' small mb-0 py-2">' + escaparHtml(mensaje) + '</div>';
+  }
+
+  function cargarOutlookRemitenteConfig() {
+    var input = document.getElementById('config-outlook-remitente');
+    if (!input) {
+      return;
+    }
+    if (configSistema && configSistema.outlookRemitente) {
+      input.value = configSistema.outlookRemitente;
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.exito && res.datos && input) {
+          input.value = res.datos;
+        }
+      })
+      .withFailureHandler(function () {})
+      .obtenerOutlookRemitenteBorradores();
+  }
+
+  function guardarOutlookRemitenteConfig() {
+    var input = document.getElementById('config-outlook-remitente');
+    if (!input) {
+      return;
+    }
+    var correo = input.value.trim();
+    if (!correo || correo.indexOf('@') === -1) {
+      mostrarEstadoOutlookRemitente('warning', 'Ingrese un correo Outlook válido.');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          if (configSistema) {
+            configSistema.outlookRemitente = res.datos.correo;
+          }
+          input.value = res.datos.correo;
+          mostrarEstadoOutlookRemitente('success', res.mensaje);
+        } else {
+          mostrarEstadoOutlookRemitente('danger', (res && res.mensaje) || 'No se pudo guardar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarEstadoOutlookRemitente('danger', err.message || err);
+      })
+      .guardarOutlookRemitenteBorradores(correo);
+  }
+
+  function guardarUrlPowerAutomateConfig() {
+    var inputPa = document.getElementById('config-powerautomate-url');
+    if (!inputPa) {
+      return;
+    }
+    var url = inputPa.value.trim();
+    if (!url) {
+      mostrarEstadoPowerAutomate('warning', 'Ingrese la URL del flujo Power Automate.');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          if (configSistema) {
+            configSistema.powerAutomateStaffUrl = res.datos.url;
+          }
+          mostrarEstadoPowerAutomate('success', res.mensaje);
+        } else {
+          mostrarEstadoPowerAutomate('danger', (res && res.mensaje) || 'No se pudo guardar.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarEstadoPowerAutomate('danger', err.message || err);
+      })
+      .guardarUrlPowerAutomateStaff(url);
+  }
+
+  function restablecerUrlPowerAutomateConfig() {
+    var inputPa = document.getElementById('config-powerautomate-url');
+    if (!inputPa) {
+      return;
+    }
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito && res.datos) {
+          inputPa.value = res.datos.url;
+          if (configSistema) {
+            configSistema.powerAutomateStaffUrl = res.datos.url;
+          }
+          mostrarEstadoPowerAutomate('success', res.mensaje);
+        } else {
+          mostrarEstadoPowerAutomate('danger', (res && res.mensaje) || 'No se pudo restablecer.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarEstadoPowerAutomate('danger', err.message || err);
+      })
+      .restablecerUrlPowerAutomateStaff();
+  }
+
+  function copiarUrlPowerAutomate() {
+    var inputPa = document.getElementById('config-powerautomate-url');
+    if (!inputPa) {
+      return;
+    }
+    var url = inputPa.value.trim();
+    if (!url) {
+      mostrarEstadoPowerAutomate('warning', 'No hay URL para copiar.');
+      return;
+    }
+    copiarAlPortapapeles(url).then(function (ok) {
+      if (ok) {
+        mostrarEstadoPowerAutomate('success', 'URL copiada al portapapeles.');
+      }
+    });
+  }
+
+  function autorizarConexionExternaConfig() {
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarEstadoPowerAutomate('success', res.mensaje);
+        } else if (res && res.requiereAutorizacion) {
+          mostrarEstadoPowerAutomate('warning', res.mensaje);
+        } else {
+          mostrarEstadoPowerAutomate('danger', (res && res.mensaje) || 'No se pudo verificar el permiso.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarEstadoPowerAutomate('danger', err.message || err);
+      })
+      .probarPermisoConexionExterna();
+  }
+
+  function normalizarUrlWebAppCliente(url) {
+    if (!url) return '';
+    return String(url).trim()
+      .replace(/\/macros\/u\/\d+\//i, '/macros/')
+      .replace(/\/dev(\?|#|$)/i, '/exec$1');
+  }
+
+  function actualizarPanelDespliegue(config) {
+    var input = document.getElementById('config-webapp-url');
+    var enlace = document.getElementById('btn-abrir-webapp');
+    if (!input) {
+      return;
+    }
+    var url = normalizarUrlWebAppCliente(config && config.webAppUrl ? config.webAppUrl : input.value);
+
+    if (url) {
+      input.value = url;
+      if (enlace) {
+        enlace.href = url;
+        enlace.classList.remove('d-none');
+      }
+    } else if (enlace) {
+      enlace.classList.add('d-none');
+    }
+  }
+
+  function mostrarEstadoDespliegue(tipo, html) {
+    var contenedor = document.getElementById('config-despliegue-estado');
+    if (!contenedor) {
+      return;
+    }
+    contenedor.innerHTML =
+      '<div class="alert alert-' + tipo + ' small mb-0 py-2">' + html + '</div>';
+  }
+
+  function verificarDespliegueConfig() {
+    if (!document.getElementById('config-webapp-url')) {
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res) return;
+
+        var inputWebapp = document.getElementById('config-webapp-url');
+        if (res.datos && res.datos.url && inputWebapp) {
+          inputWebapp.value = normalizarUrlWebAppCliente(res.datos.url);
+          actualizarPanelDespliegue({ webAppUrl: res.datos.url });
+        }
+
+        if (res.exito) {
+          var lista = (res.datos.instrucciones || []).map(function (item) {
+            return '<li>' + escaparHtml(item) + '</li>';
+          }).join('');
+          mostrarEstadoDespliegue('success',
+            '<strong>Despliegue OK.</strong> ' + escaparHtml(res.mensaje) +
+            (lista ? '<ul class="mb-0 mt-2 ps-3">' + lista + '</ul>' : ''));
+        } else {
+          var listaErr = (res.datos && res.datos.instrucciones || []).map(function (item) {
+            return '<li>' + escaparHtml(item) + '</li>';
+          }).join('');
+          mostrarEstadoDespliegue('warning',
+            '<strong>Atención:</strong> ' + escaparHtml(res.mensaje) +
+            (listaErr ? '<ul class="mb-0 mt-2 ps-3">' + listaErr + '</ul>' : ''));
+        }
+      })
+      .withFailureHandler(function (err) {
+        mostrarEstadoDespliegue('danger', escaparHtml(err.message || err));
+      })
+      .verificarDespliegueWebApp();
+  }
+
+  function guardarUrlWebAppConfig() {
+    var inputWebapp = document.getElementById('config-webapp-url');
+    if (!inputWebapp) {
+      return;
+    }
+    var url = normalizarUrlWebAppCliente(inputWebapp.value);
+    if (!url) {
+      mostrarAlertaCarga('warning', 'Pegue la URL del despliegue web (/exec).');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          configSistema = configSistema || {};
+          configSistema.webAppUrl = res.datos.url;
+          actualizarPanelDespliegue(configSistema);
+          mostrarAlertaCarga('success', res.mensaje);
+          verificarDespliegueConfig();
+        } else {
+          mostrarAlertaCarga('danger', (res && res.mensaje) || 'No se pudo guardar la URL.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaCarga('danger', err.message || err);
+      })
+      .guardarUrlWebAppManual(url);
+  }
+
+  function copiarUrlWebApp() {
+    var inputWebapp = document.getElementById('config-webapp-url');
+    if (!inputWebapp) {
+      return;
+    }
+    var url = normalizarUrlWebAppCliente(inputWebapp.value);
+    if (!url) {
+      mostrarAlertaCarga('warning', 'No hay URL para copiar.');
+      return;
+    }
+    copiarAlPortapapeles(url).then(function (ok) {
+      if (ok) {
+        mostrarAlertaCarga('success', 'URL copiada al portapapeles.');
+      }
+    });
+  }
+
+  /**
+   * Lee el archivo seleccionado como base64.
+   * @param {File} archivo
+   * @param {Function} exito
+   * @param {Function} error
+   */
+  function leerArchivoBase64(archivo, exito, error) {
+    var lector = new FileReader();
+    lector.onload = function (e) {
+      var resultado = e.target.result || '';
+      var base64 = resultado.split(',')[1] || resultado;
+      exito(base64);
+    };
+    lector.onerror = function () {
+      error('No se pudo leer el archivo.');
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  /**
+   * Procesa el archivo cargado por RH.
+   */
+  function procesarArchivoCarga() {
+    var input = document.getElementById('input-archivo-carga');
+    var empresa = document.getElementById('select-empresa-carga').value;
+    var archivo = input.files[0];
+
+    limpiarAlertaCarga();
+
+    if (!archivo) {
+      mostrarAlertaCarga('warning', 'Seleccione un archivo CSV o XLSX.');
+      return;
+    }
+
+    var extension = archivo.name.split('.').pop().toLowerCase();
+    if (extension !== 'csv' && extension !== 'xlsx') {
+      mostrarAlertaCarga('warning', 'Solo se permiten archivos CSV o XLSX.');
+      return;
+    }
+
+    mostrarLoader();
+
+    leerArchivoBase64(
+      archivo,
+      function (base64) {
+        google.script.run
+          .withSuccessHandler(function (resultado) {
+            ocultarLoader();
+            if (resultado && resultado.exito) {
+              var msg = resultado.mensaje +
+                ' Procesados: ' + resultado.registrosProcesados +
+                ', Staff: ' + resultado.staff +
+                ', Misión: ' + resultado.mision + '.';
+              if (resultado.errores && resultado.errores.length > 0) {
+                msg += ' Advertencias: ' + resultado.errores.join(' | ');
+              }
+              mostrarAlertaCarga('success', msg);
+              input.value = '';
+              cargarHistorialCargas();
+            } else {
+              var err = (resultado && resultado.mensaje) ? resultado.mensaje : 'Error al procesar el archivo.';
+              if (resultado && resultado.errores && resultado.errores.length > 0) {
+                err += ' ' + resultado.errores.join(' | ');
+              }
+              mostrarAlertaCarga('danger', err);
+            }
+          })
+          .withFailureHandler(function (err) {
+            ocultarLoader();
+            mostrarAlertaCarga('danger', 'Error: ' + (err.message || err));
+          })
+          .subirArchivo(archivo.name, base64, empresa);
+      },
+      function (errMsg) {
+        ocultarLoader();
+        mostrarAlertaCarga('danger', errMsg);
+      }
+    );
+  }
+
+  /**
+   * Carga el historial de cargas en la tabla.
+   * @param {boolean} intentarSincronizar
+   */
+  function cargarHistorialCargas(intentarSincronizar) {
+    if (intentarSincronizar === undefined) {
+      intentarSincronizar = true;
+    }
+
+    var tbody = document.getElementById('tabla-historial-cargas');
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="text-center text-muted py-3">' +
+      '<span class="spinner-border spinner-border-sm me-2"></span>Cargando historial...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function (resultado) {
+        if (!resultado || resultado.exito === false) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center text-danger py-4">' +
+            escaparHtml((resultado && resultado.mensaje) || 'No se pudo cargar el historial') +
+            '</td></tr>';
+          return;
+        }
+
+        if (resultado.requiereSincronizacion && intentarSincronizar && !sincronizandoHistorial) {
+          sincronizandoHistorial = true;
+          google.script.run
+            .withSuccessHandler(function () {
+              sincronizandoHistorial = false;
+              cargarHistorialCargas(false);
+            })
+            .withFailureHandler(function (err) {
+              sincronizandoHistorial = false;
+              tbody.innerHTML =
+                '<tr><td colspan="7" class="text-center text-danger py-4">' +
+                'No se pudo sincronizar el historial: ' + escaparHtml(err.message || err) +
+                '</td></tr>';
+            })
+            .sincronizarHistorialCargas();
+          return;
+        }
+
+        if (!resultado.cargas || resultado.cargas.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="text-center text-muted py-4">Sin cargas registradas</td></tr>';
+          return;
+        }
+
+        var html = '';
+        resultado.cargas.forEach(function (carga) {
+          html += '<tr>' +
+            '<td>' + escaparHtml(carga.empresa) + '</td>' +
+            '<td>' + escaparHtml(carga.tipoArchivo) + '</td>' +
+            '<td>' + escaparHtml(carga.registrosProcesados) + '</td>' +
+            '<td>' + escaparHtml(carga.staff) + '</td>' +
+            '<td>' + escaparHtml(carga.mision) + '</td>' +
+            '<td>' + escaparHtml(carga.fecha) + '</td>' +
+            '<td>' + escaparHtml(carga.usuario) + '</td>' +
+          '</tr>';
+        });
+        tbody.innerHTML = html;
+      })
+      .withFailureHandler(function (err) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="text-center text-danger py-4">' +
+          'Error de conexión: ' + escaparHtml(err.message || 'No se pudo cargar el historial') +
+          '</td></tr>';
+      })
+      .obtenerHistorialCargas();
+  }
+
+  /**
+   * Abre el modal de confirmación para eliminar base.
+   */
+  function abrirModalEliminarBase() {
+    var empresa = document.getElementById('select-empresa-carga').value;
+    document.getElementById('modal-empresa-eliminar').textContent = empresa;
+    modalEliminarBase.show();
+  }
+
+  /**
+   * Confirma y ejecuta eliminación de base por empresa.
+   */
+  function confirmarEliminarBase() {
+    var empresa = document.getElementById('select-empresa-carga').value;
+    modalEliminarBase.hide();
+    mostrarLoader();
+    limpiarAlertaCarga();
+
+    google.script.run
+      .withSuccessHandler(function (resultado) {
+        ocultarLoader();
+        if (resultado && resultado.exito) {
+          mostrarAlertaCarga('success', resultado.mensaje);
+          cargarHistorialCargas();
+        } else {
+          mostrarAlertaCarga('danger', (resultado && resultado.mensaje) || 'No se pudo eliminar la base.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarAlertaCarga('danger', 'Error: ' + (err.message || err));
+      })
+      .eliminarBaseEmpresa(empresa);
+  }
+
+  /**
+   * Muestra alerta en la sección de carga RH.
+   */
+  function mostrarAlertaCarga(tipo, mensaje) {
+    document.getElementById('carga-alerta').innerHTML =
+      '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+        mensaje +
+        '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>' +
+      '</div>';
+  }
+
+  function limpiarAlertaCarga() {
+    document.getElementById('carga-alerta').innerHTML = '';
+  }
+
+  /**
+   * Escapa HTML para prevenir XSS en tablas.
+   */
+  function escaparHtml(texto) {
+    if (texto === null || texto === undefined) return '';
+    return String(texto)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**********************
+   * STAFF
+   **********************/
+
+  /**
+   * Inicializa eventos y carga datos de la vista Staff.
+   */
+  function cargarStaff() {
+    if (!staffEventosListos) {
+      document.getElementById('btn-refrescar-staff')
+        .addEventListener('click', function () { refrescarStaff(); });
+      document.getElementById('btn-filtrar-staff')
+        .addEventListener('click', function () {
+          staffPaginaActual = 1;
+          listarTablaStaff();
+        });
+      document.getElementById('staff-filtro-empresa')
+        .addEventListener('change', function () {
+          staffPaginaActual = 1;
+          listarTablaStaff();
+        });
+      document.getElementById('staff-filtro-ciudad')
+        .addEventListener('change', function () {
+          staffPaginaActual = 1;
+          listarTablaStaff();
+        });
+      document.getElementById('staff-filtro-mes')
+        .addEventListener('change', function () {
+          staffPaginaActual = 1;
+          listarTablaStaff();
+        });
+      document.getElementById('staff-busqueda')
+        .addEventListener('input', function () {
+          clearTimeout(staffBusquedaTimer);
+          staffBusquedaTimer = setTimeout(function () {
+            staffPaginaActual = 1;
+            listarTablaStaff();
+          }, 400);
+        });
+      document.getElementById('btn-guardar-mensaje-jefe')
+        .addEventListener('click', guardarMensajeJefeModal);
+      document.getElementById('galeria-cumpleanos-staff')
+        .addEventListener('click', manejarAccionStaffCumple);
+      document.getElementById('staff-fecha-cumple')
+        .addEventListener('change', cargarCumpleanerosStaff);
+      document.getElementById('btn-staff-fecha-hoy')
+        .addEventListener('click', function () {
+          document.getElementById('staff-fecha-cumple').value = fechaHoyInput_();
+          cargarCumpleanerosStaff();
+        });
+      asegurarFelicitacionLista_();
+
+      modalMensajeJefe = new bootstrap.Modal(document.getElementById('modal-mensaje-jefe'));
+      staffEventosListos = true;
+    }
+
+    inicializarFechaCumpleStaff_();
+    refrescarStaff();
+  }
+
+  /**
+   * Recarga cumpleañeros y tabla sin recargar la página.
+   */
+  function refrescarStaff() {
+    limpiarAlertaStaff();
+    cargarCumpleanerosStaff();
+    listarTablaStaff();
+  }
+
+  function limpiarAlertaStaff() {
+    var alerta = document.getElementById('staff-alerta');
+    if (alerta) alerta.innerHTML = '';
+  }
+
+  function mostrarAlertaStaff(tipo, mensaje) {
+    document.getElementById('staff-alerta').innerHTML =
+      '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+        escaparHtml(mensaje) +
+        '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>' +
+      '</div>';
+  }
+
+  /**
+   * Muestra un toast Bootstrap.
+   * @param {string} mensaje
+   * @param {string} tipo - success | danger | info | warning
+   */
+  function mostrarToast(mensaje, tipo) {
+    tipo = tipo || 'success';
+    var bgClass = 'text-bg-success';
+    var btnCloseClass = 'btn-close-white';
+    if (tipo === 'danger') {
+      bgClass = 'text-bg-danger';
+    } else if (tipo === 'info') {
+      bgClass = 'text-bg-info';
+    } else if (tipo === 'warning') {
+      bgClass = 'text-bg-warning';
+      btnCloseClass = '';
+    }
+
+    var contenedor = document.getElementById('toast-container');
+    var id = 'toast-' + Date.now();
+    var html =
+      '<div id="' + id + '" class="toast toast-contrate align-items-center ' + bgClass +
+        ' border-0" role="alert" aria-live="assertive" aria-atomic="true">' +
+        '<div class="d-flex">' +
+          '<div class="toast-body">' + escaparHtml(mensaje) + '</div>' +
+          '<button type="button" class="btn-close ' + btnCloseClass +
+            ' me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>' +
+        '</div></div>';
+
+    contenedor.insertAdjacentHTML('beforeend', html);
+    var toastEl = document.getElementById(id);
+    var toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+    toast.show();
+    toastEl.addEventListener('hidden.bs.toast', function () {
+      toastEl.remove();
+    });
+  }
+
+  /**
+   * Copia texto al portapapeles del navegador.
+   * @param {string} texto
+   * @returns {Promise<boolean>}
+   */
+  function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(texto).then(function () { return true; });
+    }
+
+    return new Promise(function (resolve) {
+      var area = document.createElement('textarea');
+      area.value = texto;
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        resolve(document.execCommand('copy'));
+      } catch (e) {
+        resolve(false);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function fechaHoyInput_() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1);
+    var dia = String(d.getDate());
+    if (m.length < 2) {
+      m = '0' + m;
+    }
+    if (dia.length < 2) {
+      dia = '0' + dia;
+    }
+    return d.getFullYear() + '-' + m + '-' + dia;
+  }
+
+  function obtenerFechaCumpleStaff_() {
+    var input = document.getElementById('staff-fecha-cumple');
+    return (input && input.value) ? input.value : fechaHoyInput_();
+  }
+
+  function obtenerFechaCumpleMision_() {
+    var input = document.getElementById('mision-fecha-cumple');
+    return (input && input.value) ? input.value : fechaHoyInput_();
+  }
+
+  function inicializarFechaCumpleStaff_() {
+    var input = document.getElementById('staff-fecha-cumple');
+    if (input && !input.value) {
+      input.value = fechaHoyInput_();
+    }
+  }
+
+  function inicializarFechaCumpleMision_() {
+    var input = document.getElementById('mision-fecha-cumple');
+    if (input && !input.value) {
+      input.value = fechaHoyInput_();
+    }
+  }
+
+  function parsearFechaConsultaCliente_(fechaConsulta) {
+    if (!fechaConsulta) {
+      var hoy = new Date();
+      return { dia: hoy.getDate(), mes: hoy.getMonth() + 1 };
+    }
+
+    var iso = String(fechaConsulta).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) {
+      return {
+        dia: parseInt(iso[3], 10),
+        mes: parseInt(iso[2], 10)
+      };
+    }
+
+    var partes = String(fechaConsulta).split(/[\/\-\.]/);
+    if (partes.length >= 3) {
+      return {
+        dia: parseInt(partes[0], 10),
+        mes: parseInt(partes[1], 10)
+      };
+    }
+
+    var fallback = new Date();
+    return { dia: fallback.getDate(), mes: fallback.getMonth() + 1 };
+  }
+
+  function formatearEtiquetaCumpleCliente_(fechaConsulta) {
+    var hoyValor = fechaHoyInput_();
+    if (!fechaConsulta || fechaConsulta === hoyValor) {
+      return 'hoy';
+    }
+
+    var iso = String(fechaConsulta).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) {
+      return iso[3] + '/' + iso[2] + '/' + iso[1];
+    }
+
+    return String(fechaConsulta);
+  }
+
+  function actualizarResumenCumpleStaff_(etiqueta) {
+    var el = document.getElementById('staff-cumple-resumen');
+    if (!el) {
+      return;
+    }
+    el.textContent = etiqueta === 'hoy'
+      ? 'Mostrando cumpleaños de hoy. Cambie la fecha para preparar borradores con anticipación.'
+      : 'Mostrando cumpleaños del ' + etiqueta + '.';
+  }
+
+  function actualizarResumenCumpleMision_(etiqueta) {
+    var el = document.getElementById('mision-cumple-resumen');
+    if (!el) {
+      return;
+    }
+    el.textContent = etiqueta === 'hoy'
+      ? 'Mostrando cumpleaños de hoy. Cambie la fecha para preparar borradores con anticipación.'
+      : 'Mostrando cumpleaños del ' + etiqueta + '.';
+  }
+
+  function cargarCumpleanerosStaff() {
+    var galeria = document.getElementById('galeria-cumpleanos-staff');
+    var fechaConsulta = obtenerFechaCumpleStaff_();
+    var etiquetaLocal = formatearEtiquetaCumpleCliente_(fechaConsulta);
+
+    actualizarResumenCumpleStaff_(etiquetaLocal);
+    galeria.innerHTML =
+      '<div class="text-center text-muted py-4 w-100 staff-section-loader">' +
+        '<div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>' +
+        'Cargando cumpleañeros...' +
+      '</div>';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          galeria.innerHTML = '<div class="text-center text-danger py-4 w-100">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar cumpleañeros') + '</div>';
+          return;
+        }
+
+        cumpleanerosStaffCache = res.datos || [];
+        var etiqueta = res.fechaConsulta || etiquetaLocal;
+        actualizarResumenCumpleStaff_(etiqueta);
+        document.getElementById('staff-cumple-actualizado').textContent =
+          'Actualizado: ' + (res.actualizado || '—');
+        renderizarCumpleanerosStaff(cumpleanerosStaffCache, etiqueta);
+      })
+      .withFailureHandler(function (err) {
+        galeria.innerHTML = '<div class="text-center text-danger py-4 w-100">Error: ' +
+          escaparHtml(err.message || err) + '</div>';
+      })
+      .obtenerCumpleanerosStaffHoy(fechaConsulta);
+  }
+
+  function renderizarCumpleanerosStaff(datos, etiquetaFecha) {
+    var galeria = document.getElementById('galeria-cumpleanos-staff');
+    etiquetaFecha = etiquetaFecha || 'hoy';
+    var textoVacio = etiquetaFecha === 'hoy'
+      ? 'No hay cumpleañeros Staff para hoy.'
+      : 'No hay cumpleañeros Staff para el ' + etiquetaFecha + '.';
+
+    if (!datos || datos.length === 0) {
+      galeria.innerHTML =
+        '<div class="text-center text-muted py-4 w-100">' +
+          '<i class="bi bi-calendar-x display-6 d-block mb-2"></i>' +
+          escaparHtml(textoVacio) +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    datos.forEach(function (c) {
+      var correoHtml = c.sinCorreo
+        ? '<span class="badge badge-sin-correo">Sin correo</span>'
+        : '<a href="mailto:' + escaparHtml(c.correo) + '" class="text-decoration-none">' +
+            escaparHtml(c.correo) + '</a>';
+
+      var badgeJefe = c.tieneMensajeJefe
+        ? '<span class="badge badge-mensaje-jefe ms-1">Mensaje jefe</span>'
+        : '';
+
+      html += '<div class="card-cumple-staff">' +
+        '<div class="p-3 flex-grow-1">' +
+          '<div class="d-flex gap-3 mb-2">' +
+            '<div class="cumple-icon"><i class="bi bi-gift"></i></div>' +
+            '<div class="min-w-0 flex-grow-1">' +
+              '<h6 class="fw-semibold mb-1 text-truncate" title="' + escaparHtml(c.nombre) + '">' +
+                escaparHtml(c.nombre) + badgeJefe +
+              '</h6>' +
+              '<p class="small text-muted mb-1">' + escaparHtml(c.empresa) + '</p>' +
+              '<p class="small mb-1"><span class="text-muted">Cargo:</span> ' + escaparHtml(c.cargo || '—') + '</p>' +
+              '<p class="small mb-0"><span class="text-muted">Correo:</span> ' + correoHtml + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-3 pt-0 d-flex flex-wrap gap-1 border-top">' +
+          '<button type="button" class="btn btn-outline-contrate btn-sm" data-accion="copiar-solicitud" ' +
+            'data-id="' + escaparHtml(c.idColaborador) + '" data-nombre="' + escaparHtml(c.nombre) + '">' +
+            '<i class="bi bi-clipboard me-1"></i> Copiar solicitud</button>' +
+          '<button type="button" class="btn btn-outline-secondary btn-sm" data-accion="mensaje-jefe" ' +
+            'data-id="' + escaparHtml(c.idColaborador) + '" data-nombre="' + escaparHtml(c.nombre) + '">' +
+            '<i class="bi bi-chat-left-text me-1"></i> Mensaje del jefe</button>' +
+          '<button type="button" class="btn btn-contrate btn-sm" data-accion="preparar-felicitacion" ' +
+            'data-id="' + escaparHtml(c.idColaborador) + '" data-nombre="' + escaparHtml(c.nombre) + '">' +
+            '<i class="bi bi-envelope-heart me-1"></i> Preparar felicitación</button>' +
+        '</div></div>';
+    });
+
+    galeria.innerHTML = html;
+  }
+
+  function manejarAccionStaffCumple(e) {
+    var btn = e.target.closest('[data-accion]');
+    if (!btn) return;
+
+    var accion = btn.getAttribute('data-accion');
+    var id = btn.getAttribute('data-id');
+    var nombre = btn.getAttribute('data-nombre');
+
+    if (accion === 'copiar-solicitud') {
+      copiarSolicitudJefe(id, nombre);
+      return;
+    }
+    if (accion === 'mensaje-jefe') {
+      abrirMensajeJefe(id, nombre);
+      return;
+    }
+    if (accion === 'preparar-felicitacion') {
+      abrirPrepararFelicitacion(id, nombre);
+    }
+  }
+
+  /**
+   * Inicializa modales y eventos compartidos Staff/Misión para felicitaciones.
+   */
+  function asegurarFelicitacionLista_() {
+    if (felicitacionEventosListos) {
+      return;
+    }
+
+    document.getElementById('btn-cambiar-mensaje-felicitacion')
+      .addEventListener('click', cambiarMensajeFelicitacion);
+    document.getElementById('btn-cambiar-plantilla-felicitacion')
+      .addEventListener('click', cambiarPlantillaFelicitacion);
+    document.getElementById('btn-generar-tarjeta-felicitacion')
+      .addEventListener('click', generarTarjetaFelicitacion);
+    document.getElementById('btn-descargar-tarjeta-felicitacion')
+      .addEventListener('click', descargarTarjetaFelicitacion);
+    document.getElementById('btn-regenerar-tarjeta-felicitacion')
+      .addEventListener('click', regenerarTarjetaFelicitacion);
+    document.getElementById('btn-crear-borrador-outlook')
+      .addEventListener('click', solicitarCrearBorradorOutlook);
+    document.getElementById('btn-confirmar-crear-borrador')
+      .addEventListener('click', confirmarCrearBorradorOutlook);
+
+    modalVistaPreviaFelicitacion = new bootstrap.Modal(document.getElementById('modal-vista-previa-felicitacion'));
+    modalResultadoFelicitacion = new bootstrap.Modal(document.getElementById('modal-resultado-felicitacion'));
+    modalConfirmarBorradorOutlook = new bootstrap.Modal(document.getElementById('modal-confirmar-borrador-outlook'));
+    modalExitoBorradorOutlook = new bootstrap.Modal(document.getElementById('modal-exito-borrador-outlook'));
+    felicitacionEventosListos = true;
+  }
+
+  /**
+   * Abre el modal de vista previa con datos del servidor.
+   * @param {string} idColaborador
+   * @param {string} nombre
+   */
+  function abrirPrepararFelicitacion(idColaborador, nombre) {
+    felicitacionState.modulo = 'staff';
+    asegurarFelicitacionLista_();
+    mostrarLoader();
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (!res || !res.exito || !res.datos) {
+          mostrarToast((res && res.mensaje) || 'No se pudieron cargar los datos.', 'danger');
+          return;
+        }
+
+        poblarModalVistaPreviaFelicitacion(res.datos);
+
+        google.script.run
+          .withSuccessHandler(function () {})
+          .withFailureHandler(function () {})
+          .registrarVistaPrevia(idColaborador, {
+            empresa: res.datos.empresa,
+            plantilla: res.datos.plantilla ? res.datos.plantilla.nombrePlantilla : '',
+            mensaje: res.datos.mensajeInstitucional || ''
+          });
+
+        modalVistaPreviaFelicitacion.show();
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      })
+      .obtenerDatosFelicitacionStaff(idColaborador);
+  }
+
+  /**
+   * Llena el modal de vista previa con los datos recibidos.
+   * @param {Object} datos
+   */
+  function poblarModalVistaPreviaFelicitacion(datos) {
+    felicitacionState.modulo = felicitacionState.modulo || 'staff';
+    felicitacionState.idColaborador = datos.idColaborador || '';
+    felicitacionState.nombre = datos.nombre || '';
+    felicitacionState.empresa = datos.empresa || '';
+    felicitacionState.correo = datos.correo || '';
+    felicitacionState.cargo = datos.cargo || '';
+    felicitacionState.sinCorreo = !!datos.sinCorreo;
+    felicitacionState.plantilla = datos.plantilla || null;
+    felicitacionState.mensajeInstitucional = datos.mensajeInstitucional || '';
+    felicitacionState.mensajeJefe = datos.mensajeJefe || '';
+    felicitacionState.pngDataUrl = '';
+    felicitacionState.pngBase64 = '';
+    felicitacionState.nombreArchivo = '';
+
+    document.getElementById('felicitacion-id-colaborador').value = felicitacionState.idColaborador;
+    document.getElementById('felicitacion-nombre').textContent = datos.nombre || '—';
+
+    var correoEl = document.getElementById('felicitacion-correo');
+    if (datos.sinCorreo) {
+      correoEl.innerHTML = '<span class="badge badge-sin-correo">Sin correo</span>';
+    } else {
+      correoEl.textContent = datos.correo || '—';
+    }
+
+    document.getElementById('felicitacion-empresa').textContent = datos.empresa || '—';
+    document.getElementById('felicitacion-cargo').textContent = datos.cargo || '—';
+    document.getElementById('felicitacion-nombre-mensaje').textContent =
+      datos.nombreMensajeInstitucional || 'Mensaje institucional';
+    document.getElementById('felicitacion-mensaje-institucional').value =
+      datos.mensajeInstitucional || '';
+    document.getElementById('felicitacion-mensaje-jefe').value = datos.mensajeJefe || '';
+
+    actualizarPlantillaEnModal(datos.plantilla);
+    ajustarModalFelicitacionPorModulo();
+  }
+
+  /**
+   * Muestra u oculta campos del modal según Staff o Misión.
+   */
+  function ajustarModalFelicitacionPorModulo() {
+    var esMision = felicitacionState.modulo === 'mision';
+    var bloqueCargo = document.getElementById('felicitacion-bloque-cargo');
+    var bloqueJefe = document.getElementById('felicitacion-bloque-jefe');
+
+    if (bloqueCargo) {
+      bloqueCargo.classList.toggle('d-none', esMision);
+    }
+    if (bloqueJefe) {
+      bloqueJefe.classList.toggle('d-none', esMision);
+    }
+    if (esMision) {
+      document.getElementById('felicitacion-mensaje-jefe').value = '';
+      felicitacionState.mensajeJefe = '';
+      felicitacionState.cargo = '';
+    }
+  }
+
+  function actualizarPlantillaEnModal(plantilla) {
+    plantilla = plantilla || {};
+    felicitacionState.plantilla = plantilla;
+
+    document.getElementById('felicitacion-nombre-plantilla').textContent =
+      plantilla.nombrePlantilla || '—';
+    document.getElementById('felicitacion-plantilla-fileid').value = plantilla.fileId || '';
+
+    actualizarVistaPreviaTarjeta();
+  }
+
+  function cambiarMensajeFelicitacion() {
+    if (!felicitacionState.empresa) return;
+
+    document.getElementById('btn-cambiar-mensaje-felicitacion').disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        document.getElementById('btn-cambiar-mensaje-felicitacion').disabled = false;
+        if (!res || !res.exito || !res.datos) {
+          mostrarToast((res && res.mensaje) || 'No se pudo cambiar el mensaje.', 'danger');
+          return;
+        }
+        document.getElementById('felicitacion-nombre-mensaje').textContent =
+          res.datos.nombreMensaje || 'Mensaje institucional';
+        document.getElementById('felicitacion-mensaje-institucional').value =
+          res.datos.mensaje || '';
+        mostrarToast('Mensaje institucional actualizado.', 'success');
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('btn-cambiar-mensaje-felicitacion').disabled = false;
+        mostrarToast(err.message || err, 'danger');
+      })
+      .obtenerMensajeInstitucionalAleatorio(felicitacionState.empresa);
+  }
+
+  function cambiarPlantillaFelicitacion() {
+    if (!felicitacionState.empresa) return;
+
+    document.getElementById('btn-cambiar-plantilla-felicitacion').disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        document.getElementById('btn-cambiar-plantilla-felicitacion').disabled = false;
+        if (!res || !res.exito || !res.datos) {
+          mostrarToast((res && res.mensaje) || 'No se pudo cambiar la plantilla.', 'danger');
+          return;
+        }
+        actualizarPlantillaEnModal(res.datos);
+        mostrarToast('Plantilla actualizada.', 'success');
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('btn-cambiar-plantilla-felicitacion').disabled = false;
+        mostrarToast(err.message || err, 'danger');
+      })
+      .obtenerPlantillaAleatoria(felicitacionState.empresa);
+  }
+
+  /**
+   * Divide texto en líneas según ancho máximo en canvas.
+   */
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var palabras = String(text || '').split(/\s+/);
+    var lineas = [];
+    var linea = '';
+
+    for (var i = 0; i < palabras.length; i++) {
+      var prueba = linea ? linea + ' ' + palabras[i] : palabras[i];
+      if (ctx.measureText(prueba).width > maxWidth && linea) {
+        lineas.push(linea);
+        linea = palabras[i];
+      } else {
+        linea = prueba;
+      }
+    }
+
+    if (linea) {
+      lineas.push(linea);
+    }
+
+    return lineas;
+  }
+
+  /**
+   * Carga imagen de plantilla vía Base64 desde el servidor.
+   * @param {string} fileId
+   * @returns {Promise<HTMLImageElement>}
+   */
+  function cargarImagenPlantilla(fileId) {
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.exito || !res.datos || !res.datos.dataUrl) {
+            reject(new Error((res && res.mensaje) || 'No se pudo cargar la plantilla.'));
+            return;
+          }
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { reject(new Error('Error al renderizar la imagen de plantilla.')); };
+          img.src = res.datos.dataUrl;
+        })
+        .withFailureHandler(function (err) {
+          reject(new Error(err.message || err));
+        })
+        .obtenerImagenPlantillaBase64(fileId);
+    });
+  }
+
+  /**
+   * Posición del nombre sobre plantillas CONTRATE (horizontal).
+   * El recuadro blanco está en la mitad izquierda, debajo de QUERIDO(A).
+   */
+  var LAYOUT_NOMBRE_TARJETA = {
+    centerXRatio: 0.30,
+    centerYRatio: 0.46,
+    maxAnchoRatio: 0.36,
+    fuenteMaxRatio: 0.034,
+    fuenteMinRatio: 0.017,
+    maxLineas: 2
+  };
+
+  /**
+   * Ajusta el canvas a las dimensiones reales de la plantilla (sin recortar).
+   */
+  function prepararCanvasTarjeta(canvas, img) {
+    var ancho = img.naturalWidth || img.width;
+    var alto = img.naturalHeight || img.height;
+    canvas.width = ancho;
+    canvas.height = alto;
+    return { ancho: ancho, alto: alto };
+  }
+
+  /**
+   * Dibuja la plantilla completa a tamaño real (sin crop ni estiramiento).
+   */
+  function dibujarPlantillaEnCanvas(ctx, img, ancho, alto) {
+    ctx.drawImage(img, 0, 0, ancho, alto);
+  }
+
+  /**
+   * Calcula tamaño de fuente y líneas para el nombre del colaborador.
+   */
+  function calcularTextoNombreTarjeta(ctx, nombre, ancho, alto) {
+    var layout = LAYOUT_NOMBRE_TARJETA;
+    var maxAncho = Math.round(ancho * layout.maxAnchoRatio);
+    var tamanoMax = Math.round(alto * layout.fuenteMaxRatio);
+    var tamanoMin = Math.round(alto * layout.fuenteMinRatio);
+    var texto = String(nombre || '').trim().toUpperCase();
+    var familiaFuente = '600 {tam}px "Segoe UI", Arial, Helvetica, sans-serif';
+
+    for (var tamano = tamanoMax; tamano >= tamanoMin; tamano -= 1) {
+      ctx.font = familiaFuente.replace('{tam}', tamano);
+      var lineas = wrapCanvasText(ctx, texto, maxAncho);
+      if (lineas.length > layout.maxLineas) {
+        continue;
+      }
+      var anchoMax = 0;
+      for (var i = 0; i < lineas.length; i++) {
+        anchoMax = Math.max(anchoMax, ctx.measureText(lineas[i]).width);
+      }
+      if (anchoMax <= maxAncho) {
+        return {
+          lineas: lineas,
+          tamano: tamano,
+          interlineado: Math.round(tamano * 1.12)
+        };
+      }
+    }
+
+    ctx.font = familiaFuente.replace('{tam}', tamanoMin);
+    return {
+      lineas: wrapCanvasText(ctx, texto, maxAncho).slice(0, layout.maxLineas),
+      tamano: tamanoMin,
+      interlineado: Math.round(tamanoMin * 1.12)
+    };
+  }
+
+  /**
+   * Inserta el nombre en el recuadro blanco debajo de QUERIDO(A).
+   */
+  function dibujarNombreEnTarjeta(ctx, nombre, ancho, alto) {
+    var layoutCfg = LAYOUT_NOMBRE_TARJETA;
+    var layout = calcularTextoNombreTarjeta(ctx, nombre, ancho, alto);
+    var centerX = Math.round(ancho * layoutCfg.centerXRatio);
+    var centerY = Math.round(alto * layoutCfg.centerYRatio);
+    var offsetLineas = (layout.lineas.length - 1) / 2;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1f2933';
+    ctx.font = '600 ' + layout.tamano + 'px "Segoe UI", Arial, Helvetica, sans-serif';
+
+    for (var i = 0; i < layout.lineas.length; i++) {
+      var posY = centerY + ((i - offsetLineas) * layout.interlineado);
+      ctx.fillText(layout.lineas[i], centerX, posY);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Renderiza la tarjeta (plantilla + nombre) en un canvas.
+   */
+  function renderizarTarjetaEnCanvas(canvas, img, nombre) {
+    var dims = prepararCanvasTarjeta(canvas, img);
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, dims.ancho, dims.alto);
+    dibujarPlantillaEnCanvas(ctx, img, dims.ancho, dims.alto);
+    dibujarNombreEnTarjeta(ctx, nombre, dims.ancho, dims.alto);
+  }
+
+  /**
+   * Actualiza la miniatura de vista previa en el modal de edición.
+   */
+  function actualizarVistaPreviaTarjeta() {
+    var plantilla = felicitacionState.plantilla || {};
+    var fileId = plantilla.fileId || document.getElementById('felicitacion-plantilla-fileid').value;
+    var nombre = felicitacionState.nombre || document.getElementById('felicitacion-nombre').textContent;
+    var preview = document.getElementById('felicitacion-preview-canvas');
+
+    if (!fileId || !preview) {
+      return;
+    }
+
+    cargarImagenPlantilla(fileId)
+      .then(function (img) {
+        renderizarTarjetaEnCanvas(preview, img, nombre);
+      })
+      .catch(function () {
+        var ctx = preview.getContext('2d');
+        ctx.clearRect(0, 0, preview.width, preview.height);
+      });
+  }
+
+  /**
+   * Redimensiona y comprime la tarjeta para correo (Outlook no soporta Data URI muy largos).
+   * @param {HTMLCanvasElement} canvas
+   * @param {number} anchoMax
+   * @returns {Object}
+   */
+  function exportarTarjetaParaCorreo(canvas, anchoMax) {
+    anchoMax = anchoMax || ANCHO_MAX_TARJETA_CORREO;
+    var ancho = canvas.width;
+    var alto = canvas.height;
+    var destino = canvas;
+
+    if (ancho > anchoMax) {
+      var escala = anchoMax / ancho;
+      destino = document.createElement('canvas');
+      destino.width = Math.round(ancho * escala);
+      destino.height = Math.round(alto * escala);
+      destino.getContext('2d').drawImage(canvas, 0, 0, destino.width, destino.height);
+    }
+
+    var dataUrl = destino.toDataURL('image/jpeg', CALIDAD_JPEG_CORREO);
+    return {
+      dataUrl: dataUrl,
+      base64: dataUrl.replace(/^data:image\/jpeg;base64,/, ''),
+      mime: 'image/jpeg',
+      ancho: destino.width,
+      alto: destino.height
+    };
+  }
+
+  /**
+   * Construye la tarjeta PNG en canvas (solo plantilla + nombre).
+   * @returns {Promise<Object>}
+   */
+  function construirTarjetaCanvas() {
+    var plantilla = felicitacionState.plantilla || {};
+    var fileId = plantilla.fileId || document.getElementById('felicitacion-plantilla-fileid').value;
+    var nombre = felicitacionState.nombre || document.getElementById('felicitacion-nombre').textContent;
+    var mensajeInst = document.getElementById('felicitacion-mensaje-institucional').value.trim();
+    var mensajeJefe = document.getElementById('felicitacion-mensaje-jefe').value.trim();
+
+    if (!fileId) {
+      return Promise.reject(new Error('No hay plantilla seleccionada.'));
+    }
+    if (!nombre) {
+      return Promise.reject(new Error('El nombre del colaborador es obligatorio.'));
+    }
+
+    var canvas = document.getElementById('canvas-felicitacion');
+
+    return cargarImagenPlantilla(fileId).then(function (img) {
+      renderizarTarjetaEnCanvas(canvas, img, nombre);
+
+      var dataUrl = canvas.toDataURL('image/png');
+      var base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
+      var correoExport = exportarTarjetaParaCorreo(canvas);
+      var slug = sanitizarNombreArchivo(nombre);
+
+      return {
+        dataUrl: dataUrl,
+        base64: base64,
+        base64Correo: correoExport.base64,
+        mimeCorreo: correoExport.mime,
+        anchoCorreo: correoExport.ancho,
+        nombreArchivo: 'felicitacion-' + slug + '.png',
+        nombreArchivoCorreo: 'felicitacion-' + slug + '.jpg',
+        mensajeCompleto: mensajeInst + (mensajeJefe ? '\n\n"' + mensajeJefe + '"' : ''),
+        nombrePlantilla: plantilla.nombrePlantilla || ''
+      };
+    });
+  }
+
+  function sanitizarNombreArchivo(texto) {
+    return String(texto || 'colaborador')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase() || 'colaborador';
+  }
+
+  function generarTarjetaFelicitacion() {
+    var btn = document.getElementById('btn-generar-tarjeta-felicitacion');
+    btn.disabled = true;
+    mostrarLoader();
+
+    var mensajeJefe = document.getElementById('felicitacion-mensaje-jefe').value.trim();
+    if (mensajeJefe && felicitacionState.idColaborador && felicitacionState.modulo !== 'mision') {
+      google.script.run
+        .withSuccessHandler(function () {})
+        .withFailureHandler(function () {})
+        .guardarMensajeJefe(felicitacionState.idColaborador, mensajeJefe);
+    }
+
+    felicitacionState.mensajeInstitucional =
+      document.getElementById('felicitacion-mensaje-institucional').value.trim();
+    if (felicitacionState.modulo === 'mision') {
+      felicitacionState.mensajeJefe = '';
+    } else {
+      felicitacionState.mensajeJefe =
+        document.getElementById('felicitacion-mensaje-jefe').value.trim();
+    }
+
+    construirTarjetaCanvas()
+      .then(function (resultado) {
+        felicitacionState.pngDataUrl = resultado.dataUrl;
+        felicitacionState.pngBase64 = resultado.base64;
+        felicitacionState.pngBase64Correo = resultado.base64Correo;
+        felicitacionState.nombreArchivo = resultado.nombreArchivo;
+        felicitacionState.nombreArchivoCorreo = resultado.nombreArchivoCorreo;
+
+        var registrarRun = google.script.run
+          .withSuccessHandler(function () {
+            ocultarLoader();
+            btn.disabled = false;
+            modalVistaPreviaFelicitacion.hide();
+            mostrarResultadoFelicitacion(resultado);
+          })
+          .withFailureHandler(function () {
+            ocultarLoader();
+            btn.disabled = false;
+            modalVistaPreviaFelicitacion.hide();
+            mostrarResultadoFelicitacion(resultado);
+          });
+
+        if (felicitacionState.modulo === 'mision') {
+          registrarRun.registrarFelicitacionGeneradaMision(
+            felicitacionState.nombre,
+            felicitacionState.empresa,
+            resultado.nombrePlantilla,
+            resultado.mensajeCompleto
+          );
+        } else {
+          registrarRun.registrarFelicitacionGenerada(
+            felicitacionState.nombre,
+            felicitacionState.empresa,
+            resultado.nombrePlantilla,
+            resultado.mensajeCompleto
+          );
+        }
+      })
+      .catch(function (err) {
+        ocultarLoader();
+        btn.disabled = false;
+        mostrarToast(err.message || err, 'danger');
+      });
+  }
+
+  function mostrarResultadoFelicitacion(resultado) {
+    document.getElementById('felicitacion-resultado-img').src = resultado.dataUrl;
+    document.getElementById('felicitacion-borrador-error').classList.add('d-none');
+    felicitacionState.nombreArchivo = resultado.nombreArchivo;
+    modalResultadoFelicitacion.show();
+  }
+
+  function descargarTarjetaFelicitacion() {
+    if (!felicitacionState.pngDataUrl) {
+      mostrarToast('No hay imagen generada para descargar.', 'warning');
+      return;
+    }
+
+    var enlace = document.createElement('a');
+    enlace.href = felicitacionState.pngDataUrl;
+    enlace.download = felicitacionState.nombreArchivo || 'felicitacion.png';
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    mostrarToast('Descarga iniciada.', 'success');
+  }
+
+  function regenerarTarjetaFelicitacion() {
+    mostrarLoader();
+    construirTarjetaCanvas()
+      .then(function (resultado) {
+        ocultarLoader();
+        felicitacionState.pngDataUrl = resultado.dataUrl;
+        felicitacionState.pngBase64 = resultado.base64;
+        felicitacionState.pngBase64Correo = resultado.base64Correo;
+        felicitacionState.nombreArchivo = resultado.nombreArchivo;
+        felicitacionState.nombreArchivoCorreo = resultado.nombreArchivoCorreo;
+        felicitacionState.mensajeInstitucional =
+          document.getElementById('felicitacion-mensaje-institucional').value.trim() ||
+          felicitacionState.mensajeInstitucional;
+        felicitacionState.mensajeJefe =
+          document.getElementById('felicitacion-mensaje-jefe').value.trim() ||
+          felicitacionState.mensajeJefe;
+        document.getElementById('felicitacion-resultado-img').src = resultado.dataUrl;
+        document.getElementById('felicitacion-borrador-error').classList.add('d-none');
+        mostrarToast('Tarjeta regenerada.', 'success');
+      })
+      .catch(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      });
+  }
+
+  function solicitarCrearBorradorOutlook() {
+    if (felicitacionState.sinCorreo || !felicitacionState.correo) {
+      mostrarToast('El colaborador no tiene correo registrado.', 'danger');
+      return;
+    }
+    if (!felicitacionState.pngBase64) {
+      mostrarToast('Genere la tarjeta antes de crear el borrador.', 'warning');
+      return;
+    }
+    if (!felicitacionState.mensajeInstitucional) {
+      mostrarToast('El mensaje institucional es obligatorio para el correo.', 'warning');
+      return;
+    }
+
+    document.getElementById('confirmar-borrador-correo').textContent = felicitacionState.correo;
+    document.getElementById('felicitacion-borrador-error').classList.add('d-none');
+    modalConfirmarBorradorOutlook.show();
+  }
+
+  /**
+   * Obtiene Base64 de la tarjeta (con prefijo data URL para limpieza en servidor).
+   */
+  function obtenerImagenBase64Felicitacion() {
+    if (felicitacionState.pngDataUrl) {
+      return felicitacionState.pngDataUrl;
+    }
+    if (felicitacionState.pngBase64) {
+      return 'data:image/png;base64,' + felicitacionState.pngBase64;
+    }
+    return '';
+  }
+
+  /**
+   * Base64 optimizado para correo (JPEG redimensionado, menor tamaño).
+   */
+  function obtenerImagenCorreoFelicitacion() {
+    if (felicitacionState.pngBase64Correo) {
+      return {
+        base64: felicitacionState.pngBase64Correo,
+        mime: 'image/jpeg',
+        nombreArchivo: felicitacionState.nombreArchivoCorreo || 'felicitacion.jpg'
+      };
+    }
+    return null;
+  }
+
+  function enviarBorradorOutlookConImagen(imagenCorreo) {
+    var payload = {
+      idColaborador: felicitacionState.idColaborador,
+      correo: felicitacionState.correo,
+      nombre: felicitacionState.nombre,
+      empresa: felicitacionState.empresa,
+      mensajeInstitucional: felicitacionState.mensajeInstitucional,
+      mensajeJefe: felicitacionState.mensajeJefe,
+      imagenBase64: imagenCorreo.base64,
+      imagenMime: imagenCorreo.mime,
+      archivoNombre: imagenCorreo.nombreArchivo,
+      archivoBase64: imagenCorreo.base64,
+      forzarReenvio: felicitacionState.modulo === 'mision'
+    };
+
+    var borradorRun = google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          modalResultadoFelicitacion.hide();
+          document.getElementById('exito-borrador-detalle').textContent =
+            'Borrador para ' + felicitacionState.correo +
+            '. Revise su bandeja de borradores en Outlook Online.';
+          mostrarToast(res.mensaje || 'Borrador creado correctamente.', 'success');
+          modalExitoBorradorOutlook.show();
+          if (felicitacionState.modulo === 'mision') {
+            cargarCumpleanerosMision();
+            listarMision(misionPaginaActual);
+          } else {
+            refrescarStaff();
+          }
+        } else {
+          var errorBox = document.getElementById('felicitacion-borrador-error');
+          errorBox.textContent = (res && res.mensaje) || 'No fue posible crear el borrador.';
+          errorBox.classList.remove('d-none');
+          mostrarToast((res && res.mensaje) || 'Error al crear borrador.', 'danger');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        var mensaje = err.message || String(err);
+        var errorBox = document.getElementById('felicitacion-borrador-error');
+        errorBox.textContent = mensaje;
+        errorBox.classList.remove('d-none');
+        mostrarToast(mensaje, 'danger');
+      });
+
+    if (felicitacionState.modulo === 'mision') {
+      borradorRun.crearBorradorMisionOutlook(payload);
+    } else {
+      borradorRun.crearBorradorOutlook(payload);
+    }
+  }
+
+  function confirmarCrearBorradorOutlook() {
+    modalConfirmarBorradorOutlook.hide();
+    mostrarLoader();
+
+    var imagenCorreo = obtenerImagenCorreoFelicitacion();
+    if (imagenCorreo && imagenCorreo.base64) {
+      enviarBorradorOutlookConImagen(imagenCorreo);
+      return;
+    }
+
+    if (!felicitacionState.pngBase64) {
+      ocultarLoader();
+      mostrarToast('Genere la tarjeta antes de crear el borrador.', 'danger');
+      return;
+    }
+
+    construirTarjetaCanvas()
+      .then(function (resultado) {
+        felicitacionState.pngBase64Correo = resultado.base64Correo;
+        felicitacionState.nombreArchivoCorreo = resultado.nombreArchivoCorreo;
+        enviarBorradorOutlookConImagen({
+          base64: resultado.base64Correo,
+          mime: resultado.mimeCorreo || 'image/jpeg',
+          nombreArchivo: resultado.nombreArchivoCorreo
+        });
+      })
+      .catch(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      });
+  }
+
+  /* ==================== MÓDULO MISIÓN ==================== */
+
+  function mostrarAlertaMision(tipo, mensaje) {
+    document.getElementById('mision-alerta').innerHTML =
+      '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+      escaparHtml(mensaje) +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+  }
+
+  function abrirPrepararFelicitacionMision(idColaborador, nombre) {
+    felicitacionState.modulo = 'mision';
+    asegurarFelicitacionLista_();
+    mostrarLoader();
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (!res || !res.exito || !res.datos) {
+          mostrarToast((res && res.mensaje) || 'No se pudieron cargar los datos.', 'danger');
+          return;
+        }
+
+        poblarModalVistaPreviaFelicitacion(res.datos);
+
+        google.script.run
+          .withSuccessHandler(function () {})
+          .withFailureHandler(function () {})
+          .registrarVistaPreviaMision(idColaborador, {
+            empresa: res.datos.empresa,
+            plantilla: res.datos.plantilla ? res.datos.plantilla.nombrePlantilla : '',
+            mensaje: res.datos.mensajeInstitucional || ''
+          });
+
+        modalVistaPreviaFelicitacion.show();
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      })
+      .obtenerDatosFelicitacionMision(idColaborador);
+  }
+
+  function esCumpleMisionEnFechaCliente_(row, fechaConsulta) {
+    var ref = parsearFechaConsultaCliente_(fechaConsulta);
+
+    if (row.mesCumpleanos && row.mesCumpleanos !== ref.mes) {
+      return false;
+    }
+
+    var texto = String(row.fechaNacimiento || '');
+    var partes = texto.split(/[\/\-\.]/);
+    if (partes.length >= 2) {
+      return parseInt(partes[0], 10) === ref.dia && parseInt(partes[1], 10) === ref.mes;
+    }
+
+    return false;
+  }
+
+  function mapearFilaMisionParaCumpleCliente_(row) {
+    return {
+      idColaborador: row.idColaborador,
+      nombre: row.nombre,
+      empresa: row.empresa || row.nomina || '',
+      correo: row.correo || '',
+      sinCorreo: !row.correo
+    };
+  }
+
+  function cargarCumpleanerosMisionFallback_() {
+    var galeria = document.getElementById('galeria-cumpleanos-mision');
+    var fechaConsulta = obtenerFechaCumpleMision_();
+    var etiquetaLocal = formatearEtiquetaCumpleCliente_(fechaConsulta);
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          galeria.innerHTML = '<div class="text-center text-danger py-4 w-100">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar cumpleañeros') + '</div>';
+          return;
+        }
+
+        var cumple = (res.datos || []).filter(function (row) {
+          return !row.retirado && row.correo && esCumpleMisionEnFechaCliente_(row, fechaConsulta);
+        }).map(mapearFilaMisionParaCumpleCliente_);
+
+        var etiqueta = etiquetaLocal;
+        actualizarResumenCumpleMision_(etiqueta);
+        document.getElementById('mision-cumple-actualizado').textContent =
+          'Actualizado: ' + (res.actualizado || '—');
+        renderizarCumpleanerosMision(cumple, etiqueta);
+      })
+      .withFailureHandler(function (err) {
+        galeria.innerHTML = '<div class="text-center text-danger py-4 w-100">Error: ' +
+          escaparHtml(err.message || err) + '</div>';
+        mostrarToast('Error al cargar cumpleañeros Misión: ' + (err.message || err), 'danger');
+      })
+      .filtrarMision({
+        busqueda: '',
+        empresa: '',
+        mes: '',
+        estado: '',
+        pagina: 1,
+        porPagina: 500
+      });
+  }
+
+  function cargarCumpleanerosMision() {
+    var galeria = document.getElementById('galeria-cumpleanos-mision');
+    if (!galeria) {
+      return;
+    }
+
+    var fechaConsulta = obtenerFechaCumpleMision_();
+    var etiquetaLocal = formatearEtiquetaCumpleCliente_(fechaConsulta);
+    actualizarResumenCumpleMision_(etiquetaLocal);
+
+    galeria.innerHTML =
+      '<div class="text-center text-muted py-4 w-100 staff-section-loader">' +
+        '<div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>' +
+        'Cargando cumpleañeros...' +
+      '</div>';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          cargarCumpleanerosMisionFallback_();
+          return;
+        }
+
+        var etiqueta = res.fechaConsulta || etiquetaLocal;
+        actualizarResumenCumpleMision_(etiqueta);
+        document.getElementById('mision-cumple-actualizado').textContent =
+          'Actualizado: ' + (res.actualizado || '—');
+        renderizarCumpleanerosMision(res.datos || [], etiqueta);
+      })
+      .withFailureHandler(function () {
+        cargarCumpleanerosMisionFallback_();
+      })
+      .obtenerCumpleanerosMisionHoy(fechaConsulta);
+  }
+
+  function renderizarCumpleanerosMision(datos, etiquetaFecha) {
+    var galeria = document.getElementById('galeria-cumpleanos-mision');
+    etiquetaFecha = etiquetaFecha || 'hoy';
+    misionCumpleanerosCache = datos || [];
+    actualizarBotonBorradoresMisionMasivo_();
+
+    var textoVacio = etiquetaFecha === 'hoy'
+      ? 'No hay cumpleañeros en Misión para hoy.'
+      : 'No hay cumpleañeros en Misión para el ' + etiquetaFecha + '.';
+
+    if (!datos || datos.length === 0) {
+      galeria.innerHTML =
+        '<div class="text-center text-muted py-4 w-100">' +
+          '<i class="bi bi-calendar-x display-6 d-block mb-2"></i>' +
+          escaparHtml(textoVacio) +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    datos.forEach(function (c) {
+      var correoHtml = c.sinCorreo
+        ? '<span class="badge badge-sin-correo">Sin correo</span>'
+        : '<a href="mailto:' + escaparHtml(c.correo) + '" class="text-decoration-none">' +
+            escaparHtml(c.correo) + '</a>';
+
+      html += '<div class="card-cumple-staff">' +
+        '<div class="p-3 flex-grow-1">' +
+          '<div class="d-flex gap-3 mb-2">' +
+            '<div class="cumple-icon"><i class="bi bi-gift"></i></div>' +
+            '<div class="min-w-0 flex-grow-1">' +
+              '<h6 class="fw-semibold mb-1 text-truncate" title="' + escaparHtml(c.nombre) + '">' +
+                escaparHtml(c.nombre) +
+              '</h6>' +
+              '<p class="small text-muted mb-1">' + escaparHtml(c.empresa) + '</p>' +
+              '<p class="small mb-0"><span class="text-muted">Correo:</span> ' + correoHtml + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-3 pt-0 d-flex flex-wrap gap-1 border-top">' +
+          '<button type="button" class="btn btn-contrate btn-sm" data-accion="preparar-felicitacion-mision" ' +
+            'data-id="' + escaparHtml(c.idColaborador) + '" data-nombre="' + escaparHtml(c.nombre) + '">' +
+            '<i class="bi bi-envelope-heart me-1"></i> Preparar felicitación</button>' +
+        '</div></div>';
+    });
+
+    galeria.innerHTML = html;
+  }
+
+  function actualizarBotonBorradoresMisionMasivo_() {
+    var btn = document.getElementById('btn-mision-borradores-todos');
+    var ayuda = document.getElementById('mision-borradores-masivos-ayuda');
+    if (!btn) {
+      return;
+    }
+
+    var conCorreo = (misionCumpleanerosCache || []).filter(function (c) {
+      return c.correo && !c.sinCorreo;
+    });
+
+    btn.disabled = misionProcesandoBorradoresMasivos || conCorreo.length === 0;
+
+    if (ayuda) {
+      if (conCorreo.length === 0) {
+        ayuda.textContent = 'No hay cumpleañeros con correo para la fecha seleccionada.';
+      } else if (conCorreo.length === 1) {
+        ayuda.textContent = 'Puede generar 1 borrador con tarjeta personalizada para la fecha seleccionada.';
+      } else {
+        ayuda.textContent = 'Puede generar ' + conCorreo.length +
+          ' borradores a la vez (tarjeta y mensaje personalizados por persona).';
+      }
+    }
+  }
+
+  function construirTarjetaMisionCanvas_(fileId, nombre) {
+    return cargarImagenPlantilla(fileId).then(function (img) {
+      var canvas = document.getElementById('canvas-felicitacion');
+      renderizarTarjetaEnCanvas(canvas, img, nombre);
+      var exportado = exportarTarjetaParaCorreo(canvas);
+      var slug = sanitizarNombreArchivo(nombre);
+      return {
+        imagenBase64: exportado.base64,
+        imagenMime: exportado.mime,
+        archivoNombre: 'tarjeta-' + slug + '.jpg'
+      };
+    });
+  }
+
+  function actualizarProgresoBorradoresMision_(actual, total, nombre) {
+    var el = document.getElementById('mision-alerta');
+    if (!el) {
+      return;
+    }
+    el.innerHTML =
+      '<div class="alert alert-info small mb-0 py-2">' +
+        '<div class="d-flex align-items-center gap-2">' +
+          '<div class="spinner-border spinner-border-sm text-primary" role="status"></div>' +
+          '<span>Generando borrador <strong>' + actual + '</strong> de <strong>' + total +
+          '</strong>: ' + escaparHtml(nombre) + '</span>' +
+        '</div></div>';
+  }
+
+  function finalizarBorradoresMisionMasivos_(resultado) {
+    misionProcesandoBorradoresMasivos = false;
+    actualizarBotonBorradoresMisionMasivo_();
+    ocultarLoader();
+
+    var tipo = resultado.errores > 0 ? 'danger' : (resultado.exitos > 0 ? 'success' : 'warning');
+    var msg = 'Proceso finalizado. Borradores creados: ' + resultado.exitos;
+    if (resultado.omitidos) {
+      msg += ', omitidos: ' + resultado.omitidos;
+    }
+    if (resultado.errores) {
+      msg += ', errores: ' + resultado.errores;
+    }
+
+    mostrarAlertaMision(tipo, msg);
+    mostrarToast(msg, tipo);
+
+    if (resultado.detalles.length) {
+      var detalleEl = document.getElementById('mision-alerta');
+      if (detalleEl) {
+        detalleEl.innerHTML +=
+          '<div class="small text-muted mt-2">' + escaparHtml(resultado.detalles.join(' · ')) + '</div>';
+      }
+    }
+
+    listarMision(misionPaginaActual || 1);
+  }
+
+  function procesarColaBorradoresMision_(lista, indice, resultado) {
+    if (indice >= lista.length) {
+      finalizarBorradoresMisionMasivos_(resultado);
+      return;
+    }
+
+    var datos = lista[indice];
+    actualizarProgresoBorradoresMision_(indice + 1, lista.length, datos.nombre);
+
+    construirTarjetaMisionCanvas_(datos.fileId, datos.nombre)
+      .then(function (tarjeta) {
+        google.script.run
+          .withSuccessHandler(function (envioRes) {
+            if (envioRes && envioRes.exito) {
+              if (envioRes.omitido) {
+                resultado.omitidos = (resultado.omitidos || 0) + 1;
+                resultado.detalles.push('OMITIDO: ' + datos.nombre);
+              } else {
+                resultado.exitos++;
+                resultado.detalles.push('OK: ' + datos.nombre);
+              }
+            } else {
+              resultado.errores++;
+              resultado.detalles.push('ERROR: ' + datos.nombre + ' — ' +
+                ((envioRes && envioRes.mensaje) || 'Error desconocido'));
+            }
+            procesarColaBorradoresMision_(lista, indice + 1, resultado);
+          })
+          .withFailureHandler(function (err) {
+            resultado.errores++;
+            resultado.detalles.push('ERROR: ' + datos.nombre + ' — ' + (err.message || err));
+            procesarColaBorradoresMision_(lista, indice + 1, resultado);
+          })
+          .crearBorradorMisionOutlook({
+            idColaborador: datos.idColaborador,
+            nombre: datos.nombre,
+            correo: datos.correo,
+            empresa: datos.empresa,
+            mensajeInstitucional: datos.mensajeInstitucional,
+            imagenBase64: tarjeta.imagenBase64,
+            imagenMime: tarjeta.imagenMime,
+            archivoNombre: tarjeta.archivoNombre,
+            forzarReenvio: true
+          });
+      })
+      .catch(function (err) {
+        resultado.errores++;
+        resultado.detalles.push('ERROR: ' + datos.nombre + ' — ' + (err.message || err));
+        procesarColaBorradoresMision_(lista, indice + 1, resultado);
+      });
+  }
+
+  function iniciarBorradoresMisionMasivos() {
+    if (misionProcesandoBorradoresMasivos) {
+      return;
+    }
+
+    asegurarFelicitacionLista_();
+    var fechaConsulta = obtenerFechaCumpleMision_();
+    var etiqueta = formatearEtiquetaCumpleCliente_(fechaConsulta);
+    var conCorreo = (misionCumpleanerosCache || []).filter(function (c) {
+      return c.correo && !c.sinCorreo;
+    });
+
+    if (conCorreo.length === 0) {
+      mostrarToast('No hay cumpleañeros con correo para la fecha seleccionada.', 'warning');
+      return;
+    }
+
+    var textoFecha = etiqueta === 'hoy' ? 'hoy' : ('el ' + etiqueta);
+    if (!confirm(
+      '¿Crear ' + conCorreo.length + ' borrador(es) en Outlook para ' + textoFecha + '?\n\n' +
+      'Cada persona tendrá su propia tarjeta y mensaje. Revise los borradores en Outlook antes de enviar.'
+    )) {
+      return;
+    }
+
+    misionProcesandoBorradoresMasivos = true;
+    actualizarBotonBorradoresMisionMasivo_();
+    mostrarLoader();
+    document.getElementById('mision-alerta').innerHTML = '';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito || !res.datos || res.datos.length === 0) {
+          misionProcesandoBorradoresMasivos = false;
+          actualizarBotonBorradoresMisionMasivo_();
+          ocultarLoader();
+          mostrarToast((res && res.mensaje) || 'No se pudieron preparar los borradores.', 'danger');
+          return;
+        }
+
+        if (res.advertencias && res.advertencias.length) {
+          mostrarToast('Algunos registros se omitieron al preparar datos.', 'warning');
+        }
+
+        procesarColaBorradoresMision_(res.datos, 0, {
+          exitos: 0,
+          errores: 0,
+          omitidos: 0,
+          detalles: []
+        });
+      })
+      .withFailureHandler(function (err) {
+        misionProcesandoBorradoresMasivos = false;
+        actualizarBotonBorradoresMisionMasivo_();
+        ocultarLoader();
+        mostrarToast(err.message || 'Error al iniciar borradores masivos.', 'danger');
+      })
+      .listarCumpleanerosMisionParaBorradores(fechaConsulta);
+  }
+
+  function manejarAccionMisionCumple(e) {
+    var btn = e.target.closest('[data-accion]');
+    if (!btn) {
+      return;
+    }
+    var accion = btn.getAttribute('data-accion');
+    var id = btn.getAttribute('data-id');
+    var nombre = btn.getAttribute('data-nombre');
+
+    if (accion === 'preparar-felicitacion-mision') {
+      abrirPrepararFelicitacionMision(id, nombre);
+    }
+  }
+
+  function poblarFiltrosMision(meta) {
+    meta = meta || {};
+    var selectEmp = document.getElementById('mision-filtro-empresa');
+    var valorActual = selectEmp.value;
+    selectEmp.innerHTML = '<option value="">Todas</option>';
+    (meta.empresas || []).forEach(function (emp) {
+      var opt = document.createElement('option');
+      opt.value = emp;
+      opt.textContent = emp;
+      selectEmp.appendChild(opt);
+    });
+    if (valorActual) {
+      selectEmp.value = valorActual;
+    }
+  }
+
+  function badgeEstadoMision(estado) {
+    var est = String(estado || 'ACTIVO').toUpperCase();
+    var clase = 'bg-success';
+    if (est === 'RETIRADO') {
+      clase = 'bg-danger';
+    } else if (est === 'INACTIVO') {
+      clase = 'bg-secondary';
+    }
+    return '<span class="badge ' + clase + '">' + escaparHtml(est) + '</span>';
+  }
+
+  function renderizarTablaMision(datos, paginacion) {
+    var tbody = document.getElementById('tabla-mision-body');
+    paginacion = paginacion || { total: 0, pagina: 1, totalPaginas: 1 };
+
+    if (!datos || datos.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay registros de misión.</td></tr>';
+      document.getElementById('mision-resumen-tabla').textContent = '0 registros';
+      document.getElementById('mision-paginacion').innerHTML = '';
+      return;
+    }
+
+    var html = '';
+    datos.forEach(function (row) {
+      var acciones = '';
+      if (!row.retirado && row.estado !== 'RETIRADO') {
+        if (row.correo) {
+          acciones += '<button type="button" class="btn btn-outline-contrate btn-sm me-1" ' +
+            'data-accion="preparar-felicitacion-mision" data-id="' + escaparHtml(row.idColaborador) + '" ' +
+            'data-nombre="' + escaparHtml(row.nombre) + '">' +
+            '<i class="bi bi-envelope-heart"></i></button>';
+        }
+        acciones += '<button type="button" class="btn btn-outline-danger btn-sm" ' +
+          'data-accion="retiro-mision" data-id="' + escaparHtml(row.idColaborador) + '" ' +
+          'data-nombre="' + escaparHtml(row.nombre) + '"><i class="bi bi-person-x"></i> Retiro</button>';
+      } else {
+        acciones = '<span class="text-muted small">—</span>';
+      }
+
+      html += '<tr>' +
+        '<td>' + escaparHtml(row.nombre) + '</td>' +
+        '<td>' + escaparHtml(row.empresa || row.nomina) + '</td>' +
+        '<td>' + escaparHtml(row.correo || '—') + '</td>' +
+        '<td>' + escaparHtml(row.fechaNacimiento || '—') + '</td>' +
+        '<td>' + badgeEstadoMision(row.estado) + '</td>' +
+        '<td class="small">' + escaparHtml(row.ultimoEnvio || '—') + '</td>' +
+        '<td>' + acciones + '</td></tr>';
+    });
+
+    tbody.innerHTML = html;
+    document.getElementById('mision-resumen-tabla').textContent =
+      'Mostrando ' + datos.length + ' de ' + paginacion.total + ' registros (pág. ' +
+      paginacion.pagina + '/' + paginacion.totalPaginas + ')';
+
+    renderizarPaginacionMision(paginacion);
+  }
+
+  function botonPaginaMision_(numero, paginaActual) {
+    return '<li class="page-item' + (numero === paginaActual ? ' active' : '') + '">' +
+      '<button type="button" class="page-link" data-mision-pagina="' + numero + '">' + numero + '</button></li>';
+  }
+
+  function renderizarPaginacionMision(pag) {
+    var nav = document.getElementById('mision-paginacion');
+    if (!pag || pag.totalPaginas <= 1) {
+      nav.innerHTML = '';
+      return;
+    }
+
+    var pagina = pag.pagina;
+    var total = pag.totalPaginas;
+    var html = '<div class="paginacion-mision-wrap">';
+    html += '<ul class="pagination pagination-sm justify-content-center mb-0">';
+
+    html += '<li class="page-item' + (pagina <= 1 ? ' disabled' : '') + '">' +
+      '<button type="button" class="page-link" data-mision-pagina="' + (pagina - 1) + '" ' +
+      (pagina <= 1 ? 'disabled' : '') + ' title="Anterior">' +
+      '<i class="bi bi-chevron-left"></i></button></li>';
+
+    if (pagina > 3) {
+      html += botonPaginaMision_(1, pagina);
+      if (pagina > 4) {
+        html += '<li class="page-item disabled"><span class="page-link px-2">…</span></li>';
+      }
+    }
+
+    var inicio = Math.max(1, pagina - 2);
+    var fin = Math.min(total, pagina + 2);
+    if (pagina <= 3) {
+      fin = Math.min(total, 5);
+    }
+    if (pagina >= total - 2) {
+      inicio = Math.max(1, total - 4);
+    }
+
+    for (var p = inicio; p <= fin; p++) {
+      html += botonPaginaMision_(p, pagina);
+    }
+
+    if (pagina < total - 2) {
+      if (pagina < total - 3) {
+        html += '<li class="page-item disabled"><span class="page-link px-2">…</span></li>';
+      }
+      html += botonPaginaMision_(total, pagina);
+    }
+
+    html += '<li class="page-item' + (pagina >= total ? ' disabled' : '') + '">' +
+      '<button type="button" class="page-link" data-mision-pagina="' + (pagina + 1) + '" ' +
+      (pagina >= total ? 'disabled' : '') + ' title="Siguiente">' +
+      '<i class="bi bi-chevron-right"></i></button></li>';
+
+    html += '</ul>';
+    html += '<p class="text-center text-muted small mb-0">Página ' + pagina + ' de ' + total + '</p>';
+    html += '</div>';
+    nav.innerHTML = html;
+  }
+
+  function mostrarCargandoMisionTabla() {
+    document.getElementById('tabla-mision-body').innerHTML =
+      '<tr><td colspan="7" class="text-center text-muted py-4 staff-section-loader">' +
+        '<div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>' +
+        'Cargando registros...' +
+      '</td></tr>';
+
+    var btn = document.getElementById('btn-filtrar-mision');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Cargando...';
+    }
+  }
+
+  function ocultarCargandoMisionTabla() {
+    var btn = document.getElementById('btn-filtrar-mision');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-funnel me-1"></i> Filtrar';
+    }
+  }
+
+  function listarMision(pagina) {
+    misionPaginaActual = pagina || misionPaginaActual || 1;
+    mostrarCargandoMisionTabla();
+
+    var filtros = {
+      busqueda: document.getElementById('mision-busqueda').value.trim(),
+      empresa: document.getElementById('mision-filtro-empresa').value,
+      mes: document.getElementById('mision-filtro-mes').value,
+      estado: document.getElementById('mision-filtro-estado').value,
+      pagina: misionPaginaActual,
+      porPagina: misionPorPagina
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarCargandoMisionTabla();
+        if (!res || !res.exito) {
+          document.getElementById('tabla-mision-body').innerHTML =
+            '<tr><td colspan="7" class="text-center text-danger py-4">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar Misión.') + '</td></tr>';
+          return;
+        }
+        poblarFiltrosMision(res.meta);
+        renderizarTablaMision(res.datos, res.paginacion);
+        document.getElementById('mision-total-badge').textContent =
+          (res.paginacion && res.paginacion.total) + ' registros';
+      })
+      .withFailureHandler(function (err) {
+        ocultarCargandoMisionTabla();
+        var mensaje = err.message || String(err);
+        document.getElementById('tabla-mision-body').innerHTML =
+          '<tr><td colspan="7" class="text-center text-danger py-4">Error: ' +
+          escaparHtml(mensaje) + '</td></tr>';
+        mostrarToast('Error al cargar Misión: ' + mensaje, 'danger');
+      })
+      .filtrarMision(filtros);
+  }
+
+  function manejarAccionMision(ev) {
+    var btn = ev.target.closest('[data-accion]');
+    if (!btn) {
+      return;
+    }
+    var accion = btn.getAttribute('data-accion');
+    var id = btn.getAttribute('data-id');
+    var nombre = btn.getAttribute('data-nombre');
+
+    if (accion === 'retiro-mision') {
+      misionRetiroId = id;
+      document.getElementById('modal-retiro-mision-nombre').textContent = nombre || id;
+      modalRetiroMision.show();
+    } else if (accion === 'preparar-felicitacion-mision') {
+      abrirPrepararFelicitacionMision(id, nombre);
+    }
+  }
+
+  function confirmarRetiroMision() {
+    modalRetiroMision.hide();
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, 'success');
+          listarMision(misionPaginaActual);
+        } else {
+          mostrarToast((res && res.mensaje) || 'Error.', 'danger');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      })
+      .registrarRetiroMision(misionRetiroId);
+  }
+
+  function confirmarBorrarBaseMision() {
+    modalBorrarBaseMision.hide();
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, 'success');
+          listarMision(1);
+        } else {
+          mostrarToast((res && res.mensaje) || 'Error.', 'danger');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      })
+      .borrarBaseDatosMision();
+  }
+
+  function cargarMision() {
+    asegurarFelicitacionLista_();
+    inicializarFechaCumpleMision_();
+
+    if (!misionEventosListos) {
+      document.getElementById('btn-refrescar-mision').addEventListener('click', function () {
+        refrescarMision();
+      });
+      document.getElementById('mision-fecha-cumple')
+        .addEventListener('change', cargarCumpleanerosMision);
+      document.getElementById('btn-mision-fecha-hoy')
+        .addEventListener('click', function () {
+          document.getElementById('mision-fecha-cumple').value = fechaHoyInput_();
+          cargarCumpleanerosMision();
+        });
+      document.getElementById('btn-mision-borradores-todos')
+        .addEventListener('click', iniciarBorradoresMisionMasivos);
+      document.getElementById('btn-filtrar-mision').addEventListener('click', function () {
+        listarMision(1);
+      });
+      document.getElementById('mision-busqueda').addEventListener('input', function () {
+        clearTimeout(misionBusquedaTimer);
+        misionBusquedaTimer = setTimeout(function () {
+          listarMision(1);
+        }, 400);
+      });
+      document.getElementById('btn-borrar-base-mision').addEventListener('click', function () {
+        modalBorrarBaseMision.show();
+      });
+      document.getElementById('btn-confirmar-retiro-mision').addEventListener('click', confirmarRetiroMision);
+      document.getElementById('btn-confirmar-borrar-base-mision').addEventListener('click', confirmarBorrarBaseMision);
+      document.getElementById('tabla-mision-body').addEventListener('click', manejarAccionMision);
+      document.getElementById('galeria-cumpleanos-mision').addEventListener('click', manejarAccionMisionCumple);
+      document.getElementById('mision-paginacion').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-mision-pagina]');
+        if (!btn || btn.disabled) {
+          return;
+        }
+        var nueva = parseInt(btn.getAttribute('data-mision-pagina'), 10);
+        if (!isNaN(nueva) && nueva !== misionPaginaActual) {
+          listarMision(nueva);
+        }
+      });
+      modalRetiroMision = new bootstrap.Modal(document.getElementById('modal-retiro-mision'));
+      modalBorrarBaseMision = new bootstrap.Modal(document.getElementById('modal-borrar-base-mision'));
+      misionEventosListos = true;
+    }
+
+    refrescarMision();
+  }
+
+  function refrescarMision() {
+    document.getElementById('mision-alerta').innerHTML = '';
+    cargarCumpleanerosMision();
+    listarMision(misionPaginaActual || 1);
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.exito && res.datos) {
+          document.getElementById('mision-total-badge').textContent =
+            res.datos.totalRegistros + ' registros · ' + res.datos.cumpleanosHoy + ' cumpleaños hoy';
+        }
+      })
+      .withFailureHandler(function (err) {
+        mostrarToast(err.message || 'No se pudo actualizar el panel Misión.', 'warning');
+      })
+      .obtenerPanelMision();
+  }
+
+  function copiarSolicitudJefe(idColaborador, nombre) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito || !res.datos || !res.datos.texto) {
+          mostrarToast((res && res.mensaje) || 'No se pudo generar el texto.', 'danger');
+          return;
+        }
+        copiarAlPortapapeles(res.datos.texto).then(function (ok) {
+          if (ok) {
+            mostrarToast('Texto y enlace copiados al portapapeles.', 'success');
+          } else {
+            mostrarToast('No se pudo copiar automáticamente. Copie el texto manualmente.', 'warning');
+          }
+        });
+      })
+      .withFailureHandler(function (err) {
+        mostrarToast(err.message || err, 'danger');
+      })
+      .copiarTextoSolicitudJefe(idColaborador, nombre);
+  }
+
+  /**
+   * Lee parámetros de la URL del despliegue web.
+   * @returns {Object}
+   */
+  /**
+   * Lee parámetros inyectados por doGet (servidor) y de la URL del navegador.
+   * @returns {Object}
+   */
+  function leerParametrosIniciales() {
+    var params = {};
+    var accionServidor = document.getElementById('inicial-accion');
+    var tokenServidor = document.getElementById('inicial-token');
+
+    if (accionServidor && accionServidor.value) {
+      params.accion = accionServidor.value;
+    }
+    if (tokenServidor && tokenServidor.value) {
+      params.token = tokenServidor.value;
+    }
+
+    var desdeUrl = leerParametrosUrl();
+    if (!params.accion && desdeUrl.accion) {
+      params.accion = desdeUrl.accion;
+    }
+    if (!params.token && desdeUrl.token) {
+      params.token = desdeUrl.token;
+    }
+
+    return params;
+  }
+
+  function leerParametrosUrl() {
+    var params = {};
+    var query = '';
+    var href = window.location.href || '';
+
+    if (window.location.search) {
+      query = window.location.search.replace(/^\?/, '');
+    } else {
+      var qPos = href.indexOf('?');
+      if (qPos >= 0) {
+        query = href.substring(qPos + 1);
+        var hashPos = query.indexOf('#');
+        if (hashPos >= 0) {
+          query = query.substring(0, hashPos);
+        }
+      }
+    }
+
+    if (!query) {
+      return params;
+    }
+
+    query.split('&').forEach(function (par) {
+      var partes = par.split('=');
+      var clave = decodeURIComponent(partes[0] || '');
+      var valor = decodeURIComponent((partes[1] || '').replace(/\+/g, ' '));
+      if (clave) {
+        params[clave] = valor;
+      }
+    });
+
+    return params;
+  }
+
+  /**
+   * Inicia el panel público para que el jefe envíe el mensaje.
+   * @param {string} token
+   */
+  function actualizarContadorMensajeJefe() {
+    var textarea = document.getElementById('panel-jefe-mensaje');
+    var contador = document.getElementById('panel-jefe-contador');
+    if (!textarea || !contador) {
+      return;
+    }
+    contador.textContent = textarea.value.length + ' / 2000';
+  }
+
+  function iniciarPanelMensajeJefe(token) {
+    document.body.classList.add('modo-panel-jefe');
+    document.getElementById('app-interna').classList.add('d-none');
+    document.getElementById('panel-jefe-publico').classList.remove('d-none');
+    document.title = 'CONTRATE — Mensaje de felicitación';
+
+    var textarea = document.getElementById('panel-jefe-mensaje');
+    textarea.addEventListener('input', actualizarContadorMensajeJefe);
+
+    var btnEnviar = document.getElementById('btn-enviar-mensaje-jefe-publico');
+    btnEnviar.addEventListener('click', function () {
+      enviarMensajeJefePublico(token);
+    });
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        document.getElementById('panel-jefe-carga').classList.add('d-none');
+
+        if (!res || !res.exito || !res.datos) {
+          document.getElementById('panel-jefe-error').classList.remove('d-none');
+          document.getElementById('panel-jefe-error-texto').textContent =
+            (res && res.mensaje) || 'No se pudo cargar el formulario.';
+          return;
+        }
+
+        document.getElementById('panel-jefe-colaborador').textContent =
+          res.datos.nombreColaborador || '—';
+        var badgeEmpresa = document.getElementById('panel-jefe-empresa-badge');
+        if (res.datos.empresa) {
+          badgeEmpresa.textContent = res.datos.empresa;
+          badgeEmpresa.classList.remove('d-none');
+        } else {
+          badgeEmpresa.classList.add('d-none');
+        }
+        document.getElementById('panel-jefe-mensaje').value = res.datos.mensajeActual || '';
+        actualizarContadorMensajeJefe();
+        document.getElementById('panel-jefe-formulario').classList.remove('d-none');
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('panel-jefe-carga').classList.add('d-none');
+        document.getElementById('panel-jefe-error').classList.remove('d-none');
+        document.getElementById('panel-jefe-error-texto').textContent = err.message || err;
+      })
+      .obtenerPanelMensajeJefe(token);
+  }
+
+  /**
+   * Envía el mensaje del jefe desde el panel público.
+   * @param {string} token
+   */
+  function enviarMensajeJefePublico(token) {
+    var mensaje = document.getElementById('panel-jefe-mensaje').value.trim();
+    if (!mensaje) {
+      alert('Escriba un mensaje antes de enviar.');
+      return;
+    }
+
+    var btn = document.getElementById('btn-enviar-mensaje-jefe-publico');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Enviando...';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send me-1"></i> Enviar mensaje';
+
+        if (!res || !res.exito) {
+          alert((res && res.mensaje) || 'No se pudo guardar el mensaje.');
+          return;
+        }
+
+        document.getElementById('panel-jefe-formulario').classList.add('d-none');
+        document.getElementById('panel-jefe-exito').classList.remove('d-none');
+        document.getElementById('panel-jefe-exito-texto').textContent =
+          res.mensaje || '¡Gracias! Su mensaje fue guardado correctamente.';
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send me-1"></i> Enviar mensaje';
+        alert(err.message || err);
+      })
+      .enviarMensajeJefeDesdeEnlace(token, mensaje);
+  }
+
+  function abrirMensajeJefe(idColaborador, nombre) {
+    document.getElementById('mensaje-jefe-id').value = idColaborador;
+    document.getElementById('mensaje-jefe-nombre').textContent = nombre || '—';
+    document.getElementById('mensaje-jefe-contenido').value = '';
+    document.getElementById('mensaje-jefe-contenido').disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        document.getElementById('mensaje-jefe-contenido').disabled = false;
+        if (res && res.exito && res.datos) {
+          document.getElementById('mensaje-jefe-contenido').value = res.datos.mensaje || '';
+        }
+        modalMensajeJefe.show();
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('mensaje-jefe-contenido').disabled = false;
+        mostrarToast(err.message || err, 'danger');
+      })
+      .obtenerMensajeJefe(idColaborador);
+  }
+
+  function guardarMensajeJefeModal() {
+    var id = document.getElementById('mensaje-jefe-id').value;
+    var contenido = document.getElementById('mensaje-jefe-contenido').value.trim();
+
+    if (!contenido) {
+      mostrarToast('Escriba un mensaje antes de guardar.', 'warning');
+      return;
+    }
+
+    mostrarLoader();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        ocultarLoader();
+        if (res && res.exito) {
+          modalMensajeJefe.hide();
+          mostrarToast(res.mensaje || 'Mensaje guardado.', 'success');
+          cargarCumpleanerosStaff();
+        } else {
+          mostrarToast((res && res.mensaje) || 'No se pudo guardar.', 'danger');
+        }
+      })
+      .withFailureHandler(function (err) {
+        ocultarLoader();
+        mostrarToast(err.message || err, 'danger');
+      })
+      .guardarMensajeJefe(id, contenido);
+  }
+
+  function poblarFiltrosStaff(meta) {
+    meta = meta || {};
+    var selectEmpresa = document.getElementById('staff-filtro-empresa');
+    var selectCiudad = document.getElementById('staff-filtro-ciudad');
+    var empresaActual = selectEmpresa.value;
+    var ciudadActual = selectCiudad.value;
+
+    var htmlEmp = '<option value="">Todas</option>';
+    (meta.empresas || []).forEach(function (emp) {
+      htmlEmp += '<option value="' + escaparHtml(emp) + '">' + escaparHtml(emp) + '</option>';
+    });
+    selectEmpresa.innerHTML = htmlEmp;
+    if (empresaActual) selectEmpresa.value = empresaActual;
+
+    var htmlCiu = '<option value="">Todas</option>';
+    (meta.ciudades || []).forEach(function (ciu) {
+      htmlCiu += '<option value="' + escaparHtml(ciu) + '">' + escaparHtml(ciu) + '</option>';
+    });
+    selectCiudad.innerHTML = htmlCiu;
+    if (ciudadActual) selectCiudad.value = ciudadActual;
+  }
+
+  function listarTablaStaff() {
+    var tbody = document.getElementById('tabla-staff-body');
+    tbody.innerHTML =
+      '<tr><td colspan="6" class="text-center text-muted py-4 staff-section-loader">' +
+        '<div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>' +
+        'Cargando...' +
+      '</td></tr>';
+
+    var filtros = {
+      busqueda: document.getElementById('staff-busqueda').value.trim(),
+      empresa: document.getElementById('staff-filtro-empresa').value,
+      ciudad: document.getElementById('staff-filtro-ciudad').value,
+      mes: document.getElementById('staff-filtro-mes').value,
+      pagina: staffPaginaActual,
+      porPagina: staffPorPagina
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.exito) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">' +
+            escaparHtml((res && res.mensaje) || 'Error al cargar la base') + '</td></tr>';
+          return;
+        }
+
+        if (res.meta) {
+          poblarFiltrosStaff(res.meta);
+        }
+
+        var datos = res.datos || [];
+        var pag = res.paginacion || { total: 0, pagina: 1, totalPaginas: 1, porPagina: staffPorPagina };
+
+        document.getElementById('staff-resumen-tabla').textContent =
+          pag.total + ' registro(s) · Página ' + pag.pagina + ' de ' + pag.totalPaginas;
+
+        if (datos.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" class="text-center text-muted py-4">Sin resultados para los filtros aplicados</td></tr>';
+          renderizarPaginacionStaff(pag);
+          return;
+        }
+
+        var html = '';
+        datos.forEach(function (r) {
+          var correoCell = r.sinCorreo
+            ? '<span class="badge badge-sin-correo">Sin correo</span>'
+            : escaparHtml(r.correo);
+
+          html += '<tr>' +
+            '<td class="fw-medium">' + escaparHtml(r.nombre) + '</td>' +
+            '<td>' + escaparHtml(r.empresa) + '</td>' +
+            '<td>' + escaparHtml(r.cargo || '—') + '</td>' +
+            '<td>' + escaparHtml(r.ciudad || '—') + '</td>' +
+            '<td>' + correoCell + '</td>' +
+            '<td>' + escaparHtml(r.fechaNacimiento || '—') + '</td>' +
+          '</tr>';
+        });
+        tbody.innerHTML = html;
+        renderizarPaginacionStaff(pag);
+      })
+      .withFailureHandler(function (err) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Error: ' +
+          escaparHtml(err.message || err) + '</td></tr>';
+      })
+      .filtrarStaff(filtros);
+  }
+
+  function renderizarPaginacionStaff(pag) {
+    var nav = document.getElementById('staff-paginacion');
+    if (!pag || pag.totalPaginas <= 1) {
+      nav.innerHTML = '';
+      return;
+    }
+
+    var html = '<ul class="pagination pagination-sm justify-content-center mb-0">';
+
+    html += '<li class="page-item' + (pag.pagina <= 1 ? ' disabled' : '') + '">' +
+      '<button type="button" class="page-link" data-pagina="' + (pag.pagina - 1) + '">Anterior</button></li>';
+
+    var inicio = Math.max(1, pag.pagina - 2);
+    var fin = Math.min(pag.totalPaginas, pag.pagina + 2);
+
+    for (var p = inicio; p <= fin; p++) {
+      html += '<li class="page-item' + (p === pag.pagina ? ' active' : '') + '">' +
+        '<button type="button" class="page-link" data-pagina="' + p + '">' + p + '</button></li>';
+    }
+
+    html += '<li class="page-item' + (pag.pagina >= pag.totalPaginas ? ' disabled' : '') + '">' +
+      '<button type="button" class="page-link" data-pagina="' + (pag.pagina + 1) + '">Siguiente</button></li>';
+
+    html += '</ul>';
+    nav.innerHTML = html;
+
+    nav.querySelectorAll('[data-pagina]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nueva = Number(btn.getAttribute('data-pagina'));
+        if (isNaN(nueva) || nueva < 1 || nueva > pag.totalPaginas || nueva === staffPaginaActual) {
+          return;
+        }
+        staffPaginaActual = nueva;
+        listarTablaStaff();
+      });
+    });
+  }
+
+  /**
+   * Renderiza un placeholder para vistas no implementadas.
+   * @param {string} vista
+   */
+  function renderizarPlaceholder(vista) {
+    var contenedor = document.getElementById('vista-' + vista);
+    if (!contenedor) return;
+
+    var titulos = {
+      mision: 'Misión',
+      historial: 'Historial'
+    };
+
+    contenedor.innerHTML =
+      '<div class="card card-placeholder border-0">' +
+        '<div class="card-body text-center py-5">' +
+          '<i class="bi bi-tools display-4 mb-3"></i>' +
+          '<h3 class="h5 fw-semibold page-title">' + (titulos[vista] || vista) + '</h3>' +
+          '<p class="text-muted mb-0">Módulo en construcción. Disponible en una próxima versión.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /**
+   * Muestra el overlay de carga.
+   */
+  function mostrarLoader() {
+    document.getElementById('loader-overlay').classList.add('visible');
+  }
+
+  /**
+   * Oculta el overlay de carga.
+   */
+  function ocultarLoader() {
+    document.getElementById('loader-overlay').classList.remove('visible');
+  }
+
+  /**
+   * Configura eventos de navegación y sidebar.
+   */
+  function configurarEventos() {
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', toggleSidebar);
+
+    document.querySelectorAll('#sidebar .nav-link').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var vista = link.getAttribute('data-vista');
+        if (vista) mostrarVista(vista);
+      });
+    });
+  }
+
+  /**
+   * Alterna la visibilidad del sidebar.
+   */
+  function toggleSidebar() {
+    var sidebar = document.getElementById('sidebar');
+    var main = document.getElementById('contenido');
+
+    if (window.innerWidth < 992) {
+      sidebar.classList.toggle('show');
+    } else {
+      sidebar.classList.toggle('collapsed');
+      main.classList.toggle('expanded');
+    }
+  }
+
+  /**
+   * Cierra el sidebar en dispositivos móviles tras navegar.
+   */
+  function cerrarSidebarEnMovil() {
+    if (window.innerWidth < 992) {
+      document.getElementById('sidebar').classList.remove('show');
+    }
+  }
+
+  /**
+   * Muestra un mensaje de error al usuario.
+   * @param {string} mensaje
+   * @param {Object} error
+   */
+  function mostrarError(mensaje, error) {
+    console.error(mensaje, error);
+    var contenedor = document.getElementById('contenido');
+    var alerta = document.createElement('div');
+    alerta.className = 'alert alert-danger alert-dismissible fade show';
+    alerta.setAttribute('role', 'alert');
+    alerta.innerHTML =
+      '<strong>Error:</strong> ' + mensaje +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>';
+    contenedor.insertBefore(alerta, contenedor.firstChild);
+  }
+
+  /**
+   * Corrige enlaces con /u/0/, /u/1/, etc. que rompen el acceso público.
+   */
+  function corregirUrlCuentaGoogle() {
+    var href = window.location.href;
+    if (!/\/macros\/u\/\d+\//i.test(href)) {
+      return false;
+    }
+    var urlCorregida = href.replace(/\/macros\/u\/\d+\//i, '/macros/');
+    window.location.replace(urlCorregida);
+    return true;
+  }
+
+  // Arranque
+  document.addEventListener('DOMContentLoaded', function () {
+    if (corregirUrlCuentaGoogle()) {
+      return;
+    }
+
+    var params = leerParametrosIniciales();
+    if (params.accion === 'mensajeJefe' && params.token) {
+      iniciarPanelMensajeJefe(params.token);
+    } else {
+      iniciarSistema();
+    }
+  });
+
+  })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Misión{% endblock %}
+{% block content %}
+<section class="birthday-hero mb-4">
+  <div class="birthday-hero-main">
+    <div class="hero-icon"><i class="bi bi-gift"></i></div>
+    <div>
+      <h1>Cumpleaños del día</h1>
+      <p>Consulta los colaboradores en misión que cumplen años hoy y genera los borradores en Outlook para su posterior revisión y envío.</p>
+    </div>
+  </div>
+  <div class="hero-cake" aria-hidden="true">
+    <i class="bi bi-balloon-heart"></i>
+    <i class="bi bi-cake2-fill"></i>
+  </div>
+</section>
+
+<div class="birthday-toolbar mb-4">
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-0">
+    <div class="date-control"><i class="bi bi-calendar3"></i><input type="date" name="fecha" value="{{ fecha }}" class="form-control"></div>
+    <button class="btn btn-contrate">Consultar</button>
+    <a class="btn btn-outline-contrate btn-sm" href="{{ url_for('employees.mision') }}">Hoy</a>
+  </form>
+</div>
+
+<div class="birthday-grid mb-4">
+  {% for emp in birthdays %}
+  <article class="birthday-card">
+    <span class="status-pill">{{ emp.estado }}</span>
+    <div class="employee-card-body">
+      <div class="employee-avatar">
+        {% set avatar = avatar_url(emp.nombre) %}
+        {% if avatar %}
+          <img src="{{ avatar }}" alt="{{ emp.nombre }}">
+        {% else %}
+          <span>{{ avatar_initials(emp.nombre) }}</span>
+        {% endif %}
+      </div>
+      <div class="employee-card-info">
+        <h3>{{ emp.nombre }}</h3>
+        <p><i class="bi bi-envelope"></i> {{ emp.correo or 'Sin correo' }}</p>
+        <p><i class="bi bi-building"></i> {{ emp.empresa }}</p>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('employees.crear_borrador', id_colaborador=emp.id_colaborador) }}">
+      <button class="btn btn-contrate w-100"><i class="bi bi-send me-1"></i> Generar borrador Outlook</button>
+    </form>
+  </article>
+  {% else %}
+  <div class="empty-birthday-state">
+    <i class="bi bi-calendar-x"></i>
+    <p>No hay cumpleañeros Misión para la fecha seleccionada.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="important-note mb-4">
+  <div class="important-icon">i</div>
+  <div>
+    <strong>Importante</strong>
+    <p>Los borradores se generarán en la cuenta de Outlook abierta en este computador y quedarán en la carpeta Borradores.</p>
+  </div>
+  <i class="bi bi-envelope-paper-heart note-art"></i>
+</div>
+
+<section class="bulk-actions-panel mb-4" data-mision-date="{{ fecha }}">
+  <div>
+    <h2>Acciones Masivas</h2>
+    <p>Cree borradores o envíe correos para todos los cumpleañeros Misión de la fecha seleccionada.</p>
+  </div>
+  <div class="bulk-actions-buttons">
+    <button type="button" class="btn btn-contrate" id="btn-mision-bulk-drafts">
+      <i class="bi bi-envelopes me-1"></i> Crear todos los borradores
+    </button>
+    <button type="button" class="btn btn-success" id="btn-mision-bulk-send">
+      <i class="bi bi-send-check me-1"></i> Envío masivo Outlook
+    </button>
+  </div>
+  <div class="bulk-progress d-none" id="mision-bulk-progress">
+    <div class="d-flex justify-content-between small mb-1">
+      <span id="mision-bulk-progress-text">Preparando...</span>
+      <span id="mision-bulk-progress-count">0 / 0</span>
+    </div>
+    <div class="progress">
+      <div class="progress-bar bg-warning" id="mision-bulk-progress-bar" style="width: 0%"></div>
+    </div>
+    <div class="small text-muted mt-2" id="mision-bulk-progress-result"></div>
+  </div>
+</section>
+
+<div class="card card-config"><div class="card-body">
+  <h3 class="h6 page-title mb-3"><i class="bi bi-table me-1"></i> Base Misión</h3>
+  <form class="row g-3 mb-3">
+    <div class="col-lg-4">
+      <label class="form-label small fw-medium mb-1">Buscador</label>
+      <input name="q" class="form-control" value="{{ filter_values.q }}" placeholder="Nombre o correo...">
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Empresa / Nómina</label>
+      <select name="empresa" class="form-select">
+        <option value="">Todas</option>
+        {% for e in filters.empresas %}
+          <option value="{{ e }}" {% if filter_values.empresa == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Estado</label>
+      <select name="estado" class="form-select">
+        <option value="">Todos</option>
+        {% for e in filters.estados %}
+          <option value="{{ e }}" {% if filter_values.estado == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label small fw-medium mb-1">Mes cumpleaños</label>
+      <select name="mes" class="form-select">
+        <option value="">Todos</option>
+        <option value="1" {% if filter_values.mes == "1" %}selected{% endif %}>Enero</option>
+        <option value="2" {% if filter_values.mes == "2" %}selected{% endif %}>Febrero</option>
+        <option value="3" {% if filter_values.mes == "3" %}selected{% endif %}>Marzo</option>
+        <option value="4" {% if filter_values.mes == "4" %}selected{% endif %}>Abril</option>
+        <option value="5" {% if filter_values.mes == "5" %}selected{% endif %}>Mayo</option>
+        <option value="6" {% if filter_values.mes == "6" %}selected{% endif %}>Junio</option>
+        <option value="7" {% if filter_values.mes == "7" %}selected{% endif %}>Julio</option>
+        <option value="8" {% if filter_values.mes == "8" %}selected{% endif %}>Agosto</option>
+        <option value="9" {% if filter_values.mes == "9" %}selected{% endif %}>Septiembre</option>
+        <option value="10" {% if filter_values.mes == "10" %}selected{% endif %}>Octubre</option>
+        <option value="11" {% if filter_values.mes == "11" %}selected{% endif %}>Noviembre</option>
+        <option value="12" {% if filter_values.mes == "12" %}selected{% endif %}>Diciembre</option>
+      </select>
+    </div>
+    <div class="col-lg-2 d-flex align-items-end"><button class="btn btn-contrate w-100"><i class="bi bi-funnel me-1"></i> Filtrar</button></div>
+  </form>
+  <p class="text-muted small mb-2">Mostrando {{ table["total"] }} registro(s).</p>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Nombre</th><th>Empresa/Nómina</th><th>Correo</th><th>Fecha nacimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+      {% for emp in table["items"] %}
+        <tr>
+          <td>{{ emp.nombre }}</td><td>{{ emp.empresa }}</td><td>{{ emp.correo }}</td><td>{{ emp.fecha_nacimiento }}</td>
+          <td><span class="badge {{ 'text-bg-success' if emp.estado == 'ACTIVO' else 'text-bg-secondary' }}">{{ emp.estado }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('employees.retirar_mision', id_colaborador=emp.id_colaborador) }}">
+              <button class="btn btn-outline-danger btn-sm">Retiro</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted">Sin registros.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

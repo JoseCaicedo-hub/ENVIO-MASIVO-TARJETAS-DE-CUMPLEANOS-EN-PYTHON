@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-kpi-grid mb-4">
+  <article class="dashboard-kpi-card">
+    <div class="dashboard-kpi-icon"><i class="bi bi-cake2"></i></div>
+    <div>
+      <span>Staff hoy</span>
+      <strong>{{ counts.cumpleanos_staff_hoy }}</strong>
+      <small>colaboradores</small>
+    </div>
+    <div class="kpi-sparkline"></div>
+  </article>
+  <article class="dashboard-kpi-card">
+    <div class="dashboard-kpi-icon"><i class="bi bi-people-fill"></i></div>
+    <div>
+      <span>Staff total</span>
+      <strong>{{ counts.total_staff }}</strong>
+      <small>colaboradores</small>
+    </div>
+    <div class="kpi-sparkline"></div>
+  </article>
+  <article class="dashboard-kpi-card">
+    <div class="dashboard-kpi-icon"><i class="bi bi-gift"></i></div>
+    <div>
+      <span>Misión hoy</span>
+      <strong>{{ counts.cumpleanos_mision_hoy }}</strong>
+      <small>colaboradores</small>
+    </div>
+    <div class="kpi-sparkline"></div>
+  </article>
+  <article class="dashboard-kpi-card">
+    <div class="dashboard-kpi-icon"><i class="bi bi-buildings"></i></div>
+    <div>
+      <span>Misión total</span>
+      <strong>{{ counts.total_mision }}</strong>
+      <small>colaboradores</small>
+    </div>
+    <div class="kpi-sparkline"></div>
+  </article>
+</div>
+
+<h2 class="dashboard-section-title">Acciones rápidas</h2>
+<div class="quick-actions-grid mb-4">
+  <a class="quick-action-card" href="{{ url_for('employees.staff') }}">
+    <span class="quick-action-icon orange"><i class="bi bi-people-fill"></i></span>
+    <span><strong>Gestionar Staff</strong><small>Ver y administrar colaboradores staff</small></span>
+    <i class="bi bi-chevron-right"></i>
+  </a>
+  <a class="quick-action-card" href="{{ url_for('employees.mision') }}">
+    <span class="quick-action-icon blue"><i class="bi bi-buildings-fill"></i></span>
+    <span><strong>Gestionar Misión</strong><small>Ver y administrar colaboradores misión</small></span>
+    <i class="bi bi-chevron-right"></i>
+  </a>
+  <a class="quick-action-card" href="{{ url_for('templates_module.plantillas') }}">
+    <span class="quick-action-icon purple"><i class="bi bi-image"></i></span>
+    <span><strong>Plantillas</strong><small>Administrar tarjetas de cumpleaños</small></span>
+    <i class="bi bi-chevron-right"></i>
+  </a>
+  <a class="quick-action-card" href="{{ url_for('messages_module.mensajes') }}">
+    <span class="quick-action-icon green"><i class="bi bi-chat-dots-fill"></i></span>
+    <span><strong>Mensajes</strong><small>Configurar mensajes corporativos</small></span>
+    <i class="bi bi-chevron-right"></i>
+  </a>
+</div>
+
+<div class="dashboard-bottom-grid">
+  <section class="dashboard-panel">
+    <div class="dashboard-panel-header">
+      <h3><i class="bi bi-party-popper"></i> Próximos cumpleaños</h3>
+      <a href="{{ url_for('employees.staff') }}">Ver todos</a>
+    </div>
+    <div class="upcoming-list">
+      {% for item in upcoming %}
+      {% set emp = item.employee %}
+      <div class="upcoming-row">
+        <div class="employee-avatar mini">
+          {% set avatar = avatar_url(emp.nombre) %}
+          {% if avatar %}
+            <img src="{{ avatar }}" alt="{{ emp.nombre }}">
+          {% else %}
+            <span>{{ avatar_initials(emp.nombre) }}</span>
+          {% endif %}
+        </div>
+        <div class="upcoming-info">
+          <strong>{{ emp.nombre }}</strong>
+          <small>{{ emp.empresa }}</small>
+        </div>
+        <div class="upcoming-date"><i class="bi bi-calendar3"></i> {{ item.date }}</div>
+        <span class="upcoming-label">{{ item.label }}</span>
+      </div>
+      {% else %}
+      <div class="text-muted small py-3">No hay cumpleaños próximos registrados.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="dashboard-panel system-panel">
+    <div class="dashboard-panel-header">
+      <h3><i class="bi bi-display"></i> Estado del sistema</h3>
+    </div>
+    <div class="system-status-layout">
+      <div class="system-check-list">
+        <div><i class="bi bi-check-circle-fill"></i><span><strong>Outlook conectado</strong><small>{{ status.outlook }}</small></span></div>
+        <div><i class="bi bi-check-circle-fill"></i><span><strong>Plantillas configuradas</strong><small>{{ status.templates }}</small></span></div>
+        <div><i class="bi bi-check-circle-fill"></i><span><strong>Mensajes configurados</strong><small>{{ status.messages }}</small></span></div>
+        <div><i class="bi bi-check-circle-fill"></i><span><strong>Base de datos cargada</strong><small>Última actualización: {{ status.load }}</small></span></div>
+        <div><i class="bi bi-check-circle-fill"></i><span><strong>Sistema operativo</strong><small>{{ status.system }}</small></span></div>
+      </div>
+      <div class="system-illustration">
+        <i class="bi bi-display"></i>
+        <span><i class="bi bi-check-lg"></i></span>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

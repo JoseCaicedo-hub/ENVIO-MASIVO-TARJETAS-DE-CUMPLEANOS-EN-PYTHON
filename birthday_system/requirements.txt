@@ -1,0 +1,9 @@
+Flask
+SQLAlchemy
+pandas
+openpyxl
+Pillow
+pywin32
+python-dateutil
+python-dotenv
+Werkzeug
